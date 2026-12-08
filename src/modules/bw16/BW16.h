@@ -40,6 +40,7 @@ private:
     bool connected = false;
     bool scanning = false;
     uint32_t scanStarted = 0;
+    uint32_t scanTimeout = 0;
 
     void send(const String &cmd);
     void handleLine(const String &line);
