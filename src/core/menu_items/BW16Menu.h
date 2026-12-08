@@ -11,7 +11,10 @@ public:
     void optionsMenu(void);
     void drawIcon(float scale);
     bool hasTheme() { return false; }
-    String themePath() { return ""; }
+    const String& themePath() override {
+        static const String emptyPath = "";
+        return emptyPath;
+    }
 
     void runLoop() { bw16.loop(); }
 
