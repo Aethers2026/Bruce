@@ -1,5 +1,6 @@
 #include "BW16.h"
 #include <core/configPins.h>
+#include <globals.h>
 
 // ---------------------------------------------------------------------------
 // Blok protokol. Ganti HANYA blok ini kalau modul memakai firmware lain.
