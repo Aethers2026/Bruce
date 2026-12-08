@@ -6,6 +6,9 @@
 MainMenu::MainMenu() {
     _menuItems = {
         &wifiMenu,
+#if defined(BW16_ENABLED)
+        &bw16Menu,
+#endif
         &bleMenu,
         &rfMenu,
         &nrf24Menu,
