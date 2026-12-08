@@ -55,6 +55,9 @@ void BW16::end() {
 
 void BW16::getStatus() { send(BW16_CMD_STATUS); }
 
+bool BW16::isConnected() { return connected; }
+bool BW16::isScanning() { return scanning; }
+
 void BW16::scan(uint32_t timeoutMs) {
     if (!connected) return;
     results.clear();
