@@ -19,6 +19,9 @@
 #include "menu_items/RFMenu.h"
 #include "menu_items/ScriptsMenu.h"
 #include "menu_items/WifiMenu.h"
+#if defined(BW16_ENABLED)
+#include "menu_items/BW16Menu.h"
+#endif
 #include "menu_items/WireToolsMenu.h"
 class MainMenu {
 public:
