@@ -227,7 +227,9 @@ void _late_setup_gpio() {}
 void setup_gpio() {
 
     // init setup from /ports/*/interface.h
+    Serial.println("[DBG] pre _setup_gpio"); Serial.flush();
     _setup_gpio();
+    Serial.println("[DBG] post _setup_gpio"); Serial.flush();
 
     // Freeze the board's generic wiring so post-storage hooks can tell their own defaults
     // apart from values loaded from /brucePins.conf (see applyBoardDefault() in configPins.h).
@@ -239,10 +241,14 @@ void setup_gpio() {
     // that never declared sys_i2c.
     bool hasSysI2C = bruceConfigPins.sys_i2c.sda >= 0 && bruceConfigPins.sys_i2c.scl >= 0;
     ioExpander.init(IO_EXPANDER_ADDRESS, hasSysI2C ? getSysI2CBus() : &Wire);
+    Serial.println("[DBG] post ioExpander"); Serial.flush();
 
-    initCC1101once(acquireSPIBus(
+    SPIClass *dbgSpi = acquireSPIBus(
         bruceConfigPins.CC1101_bus.sck, bruceConfigPins.CC1101_bus.miso, bruceConfigPins.CC1101_bus.mosi
-    ));
+    );
+    Serial.println("[DBG] post acquireSPIBus"); Serial.flush();
+    initCC1101once(dbgSpi);
+    Serial.println("[DBG] post initCC1101once"); Serial.flush();
     // acquireSPIBus() returns nullptr when these pins have no hardware controller left (e.g.
     // ARDUINO_M5STICK_C_PLUS and others that don't share SPI with the display/SD/aux bus);
     // initCC1101once(NULL) lets the driver fall back to managing the default SPI object itself.
@@ -488,10 +494,13 @@ void setup() {
     bruceConfig.bright = 100; // theres is no value yet
     bruceConfigPins.rotation = ROTATION;
     setup_gpio();
+    Serial.println("[DBG] post setup_gpio"); Serial.flush();
 
     tft.init();
+    Serial.println("[DBG] post tft.init"); Serial.flush();
     tft.setRotation(bruceConfigPins.rotation);
     tft.fillScreen(TFT_BLACK);
+    Serial.println("[DBG] post fillScreen"); Serial.flush();
     // bruceConfig is not read yet.. just to show something on screen due to long boot time
     tft.setTextColor(TFT_PURPLE, TFT_BLACK);
     tft.drawCentreString("Booting", tft.width() / 2, tft.height() / 2, 1);
