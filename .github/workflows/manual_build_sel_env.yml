@@ -6,7 +6,7 @@ on:
       target_branch:
         description: 'Branch to build from'
         required: true
-        default: 'main'
+        default: 'Aether-Board-Mini'
         type: string
       environment:
         description: 'Select environment to build'
