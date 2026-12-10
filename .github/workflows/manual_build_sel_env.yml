@@ -16,6 +16,7 @@ on:
         options:
           - "arduino-nesso-n1"
           - "Awok-Mini"
+          - "aether-board-mini"
           - "Awok-Touch"
           - "CYD-2432S028"
           - "CYD-2432W328C"
