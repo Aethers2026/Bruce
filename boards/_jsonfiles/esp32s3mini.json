@@ -21,7 +21,8 @@
       ]
     ],
     "mcu": "esp32s3",
-    "variant": "_jsonfiles"
+    "variant": "_jsonfiles",
+    "partitions": "custom_4Mb_full.csv"
   },
   "connectivity": [
     "bluetooth",
