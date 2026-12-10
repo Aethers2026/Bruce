@@ -1,4 +1,3 @@
-
 {
   "build": {
     "arduino": {
@@ -16,7 +15,10 @@
     "f_flash": "80000000L",
     "flash_mode": "qio",
     "hwids": [
-      ["0x303A", "0x1001"]
+      [
+        "0x303A",
+        "0x1001"
+      ]
     ],
     "mcu": "esp32s3",
     "variant": "_jsonfiles"
@@ -44,5 +46,6 @@
     "require_upload_port": true,
     "speed": 460800
   },
-  "vendor": "Espressif"
+  "vendor": "Espressif",
+  "url": "https://www.espressif.com/en/products/socs/esp32-s3"
 }
