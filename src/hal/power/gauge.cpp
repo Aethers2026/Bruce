@@ -27,10 +27,22 @@ static bool analogReady = false;
 static void analogSetup() {
     if (analogReady || analogPin < 0) return;
     pinMode(analogPin, INPUT);
+#ifdef ANALOG_BAT_RAW_ADC
+    analogReadResolution(12);
+#endif
     analogReady = true;
 }
 
-static float analogMv() { return (float)analogReadMilliVolts(analogPin) * analogMultiplier; }
+static float analogMv() {
+#ifdef ANALOG_BAT_RAW_ADC
+    // Match the board's calibrated raw-ADC divider formula:
+    // batteryVoltage = (analogRead(pin) / 4095.0) * 3.3 * multiplier.
+    const float pinVoltage = ((float)analogRead(analogPin) / 4095.0f) * 3.3f;
+    return pinVoltage * analogMultiplier * 1000.0f;
+#else
+    return (float)analogReadMilliVolts(analogPin) * analogMultiplier;
+#endif
+}
 #endif
 #if !defined(GAUGE_BQ27220) && SOC_USB_SERIAL_JTAG_SUPPORTED
 #include <driver/usb_serial_jtag.h>
