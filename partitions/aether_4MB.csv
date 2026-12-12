@@ -3,5 +3,5 @@
 # PSRAM 2MB is external RAM and is NOT included in this flash map.
 # Name,   Type, SubType, Offset,   Size,      Flags
 nvs,      data, nvs,     0x9000,   0x5000,
-factory,  app,  factory, 0x10000,  0x3DE000,
-spiffs,   data, spiffs,  0x3EE000, 0x12000,
+factory,  app,  factory, 0x10000,  0x3E0000,
+spiffs,   data, spiffs,  0x3F0000, 0x10000,
