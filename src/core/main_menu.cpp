@@ -10,27 +10,31 @@ MainMenu::MainMenu() {
         &bw16Menu,
 #endif
         &bleMenu,
+ #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &rfMenu,
         &nrf24Menu,
+#endif
 #if !defined(LITE_VERSION)
         &loraMenu,
 #endif
-#if !defined(LITE_VERSION)
+#if !defined(LITE_VERSION) && !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &fmMenu,
 #endif
         &irMenu,
-#if !defined(LITE_VERSION)
+#if !defined(LITE_VERSION) && !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &ethernetMenu,
 #endif
         &gpsMenu,
+ #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &rfidMenu,
+#endif
         &fileMenu,
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
         &scriptsMenu,
 #endif
         &clockMenu,
         &othersMenu,
-#if !defined(LITE_VERSION)
+ #if !defined(LITE_VERSION) && !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &wireToolsMenu,
 #endif
         &configMenu,

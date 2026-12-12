@@ -1,0 +1,8 @@
+# Aether Board Mini — 4MB SPI flash (0x400000 total)
+# Layout: one OTA_0 application slot (no A/B update slot) + minimal LittleFS.
+# PSRAM 2MB is external RAM and is NOT included in this flash map.
+# Name,   Type, SubType, Offset,   Size,      Flags
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xE000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x3E0000,
+spiffs,   data, spiffs,  0x3F0000, 0x10000,

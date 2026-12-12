@@ -7,7 +7,9 @@
 #include "esp_netif_net_stack.h"
 #include "modules/wifi/sniffer.h"
 #include "modules/wifi/tcp_utils.h"
+#if !defined(AETHER_DISABLE_ETHERNET)
 #include <modules/ethernet/ARPScanner.h>
+#endif
 // #include "modules/wifi/responder.h"
 #endif
 uint32_t wifiCallback(cmd *c) {
@@ -65,6 +67,7 @@ uint32_t webuiCallback(cmd *c) {
     return true;
 }
 #if !defined(LITE_VERSION)
+#if !defined(AETHER_DISABLE_ETHERNET)
 uint32_t scanHostsCallback(cmd *c) {
     esp_netif_t *esp_netinterface = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
     if (esp_netinterface == nullptr) {
@@ -76,6 +79,7 @@ uint32_t scanHostsCallback(cmd *c) {
 
     return true;
 }
+#endif
 
 uint32_t snifferCallback(cmd *c) {
     sniffer_setup();
@@ -118,7 +122,9 @@ void createWifiCommands(SimpleCLI *cli) {
 
 #if !defined(LITE_VERSION)
 
+#if !defined(AETHER_DISABLE_ETHERNET)
     Command ScanHostsCmd = cli->addCommand("arp", scanHostsCallback);
+#endif
 
     Command listenTCPCmd =
         cli->addCommand("listen", listenTCPCallback); // TODO: make possible to select port to open via Serial

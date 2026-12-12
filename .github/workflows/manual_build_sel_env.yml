@@ -100,6 +100,7 @@ on:
           - "Phantom_S024R"
           - "reaper"
           - "S3_supermini_madara"
+          - "aether-board-mini"
           - "seeedstudio-xiao-esp32s3"
           - "smoochiee-board"
           - "WaveSentry-R1"

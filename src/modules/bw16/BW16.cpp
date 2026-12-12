@@ -12,7 +12,7 @@ static constexpr uint32_t BW16_BAUD = 115200;
 static constexpr size_t BW16_LINE_MAX = 200;
 static constexpr size_t BW16_MAX_RESULTS = 128;
 
-static HardwareSerial bw16Serial(2);
+static HardwareSerial bw16Serial(0);
 static bool pinsReleased = false;
 
 // Rilis pin RX UART dari bus lain (SPI/SD) supaya tidak bentrok
