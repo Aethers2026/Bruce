@@ -10,8 +10,10 @@ MainMenu::MainMenu() {
         &bw16Menu,
 #endif
         &bleMenu,
+ #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &rfMenu,
         &nrf24Menu,
+#endif
 #if !defined(LITE_VERSION)
         &loraMenu,
 #endif
@@ -23,7 +25,9 @@ MainMenu::MainMenu() {
         &ethernetMenu,
 #endif
         &gpsMenu,
+ #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &rfidMenu,
+#endif
         &fileMenu,
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
         &scriptsMenu,
