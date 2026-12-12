@@ -7,8 +7,10 @@
 #include "ir_commands.h"
 #include "led_commands.h"
 #include "power_commands.h"
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
 #include "rf_commands.h"
 #include "rfid_commands.h"
+#endif
 #include "screen_commands.h"
 #include "settings_commands.h"
 #include "sound_commands.h"
@@ -42,8 +44,10 @@ void SerialCli::setup() {
     createGpioCommands(&_cli);
     createIrCommands(&_cli);
     createPowerCommands(&_cli);
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
     createRfCommands(&_cli);
     createRfidCommands(&_cli);
+#endif
     createSettingsCommands(&_cli);
     createStorageCommands(&_cli);
     createUtilCommands(&_cli);
