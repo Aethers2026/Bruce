@@ -48,6 +48,11 @@ jobs:
               partitions: { bootloader_addr: "0x0" },
             }
           - {
+              name: "Aether Board Mini — ESP32-S3 4MB/2MB ST7789",
+              env: "aether-board-mini",
+              partitions: { bootloader_addr: "0x0" },
+            }
+          - {
               name: "CoreS3",
               env: "m5stack-cores3",
               partitions: { bootloader_addr: "0x0" },
