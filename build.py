@@ -61,7 +61,7 @@ def _merge_bins_callback(target, source, env):
     # Quote paths for Windows safety
     def q(p): return f"\"{p}\""
 
-    # ---- Read partition CSV to get test partition size and ota_0 offset ----
+    # ---- Read partition CSV to locate the selected application partition ----
     part_csv_name = board_config.get("build.partitions") or env.GetProjectOption(
         "board_build.partitions", default=""
     )
