@@ -34,10 +34,9 @@ orientation. Do not add a second manual offset.
 The 4MB flash map ends at 0x400000. The 2MB PSRAM is separate and is configured as
 QSPI (qio_qspi); it does not enlarge the flash partition address space.
 
-The factory application partition is 0x3E0000 bytes (3.875 MiB). LittleFS is limited
-to 0x10000 bytes (64 KiB) to reserve nearly all available flash for the firmware image.
-This layout does not provide an OTA A/B update slot; update firmware over USB/serial
-unless the partition map is redesigned with two smaller application slots.
+The single OTA_0 application partition is 0x3E0000 bytes (3.875 MiB). LittleFS is
+limited to 0x10000 bytes (64 KiB) to reserve nearly all available flash for firmware.
+There is no second OTA application slot, so firmware updates must use USB/serial.
 
 GPIO43/44 are UART0 pins. With USB CDC enabled for Serial, they remain available for an
 optional external UART/GPS device.
