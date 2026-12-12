@@ -48,7 +48,7 @@ public:
 #if !defined(LITE_VERSION)
     LoRaMenu loraMenu;
 #endif
-#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
+#if !defined(LITE_VERSION) && !defined(AETHER_DISABLE_UNUSED_FEATURES)
     FMMenu fmMenu;
     EthernetMenu ethernetMenu;
     WireToolsMenu wireToolsMenu;
