@@ -61,13 +61,13 @@ def _merge_bins_callback(target, source, env):
     # Quote paths for Windows safety
     def q(p): return f"\"{p}\""
 
-    # ---- Read partition CSV to locate the selected application partition ----
+    # ---- Read partition CSV to get test partition size and ota_0 offset ----
     part_csv_name = board_config.get("build.partitions") or env.GetProjectOption(
         "board_build.partitions", default=""
     )
     part_csv = proj_dir / part_csv_name if part_csv_name else proj_dir / "partitions.csv"
-    app_partition_size = None
-    app_partition_offset = None
+    ota_size = None
+    ota0_offset = None
     if part_csv.exists():
         with open(part_csv, newline="") as f:
             reader = csv.reader(f)
@@ -79,26 +79,25 @@ def _merge_bins_callback(target, source, env):
                     continue
                 name, ptype, subtype, offset, size = cols[:5]
                 subtype = subtype.lower()
-                if ptype.lower() == "app" and subtype in ("factory", "ota_0") and app_partition_size is None:
+                if subtype == "ota_0" and ota_size is None:
                     try:
-                        app_partition_size = int(size, 0)
-                        app_partition_offset = int(offset, 0)
+                        ota_size = int(size, 0)
+                        ota0_offset = int(offset, 0)
                     except ValueError:
                         pass
 
-    # ---- Firmware size check against the selected application partition ----
-    if app_partition_size:
+    # ---- Firmware size check against test partition ----
+    if ota_size:
         fw_size = app_bin.stat().st_size
-        percent = (fw_size / app_partition_size) * 100
+        percent = (fw_size / ota_size) * 100 if ota_size else 0
         bar_len = 20
-        filled = min(bar_len, int(bar_len * fw_size / app_partition_size))
+        filled = int(bar_len * fw_size / ota_size)
         bar = "=" * filled + " " * (bar_len - filled)
         print(
-            f"BRUCE: [{bar}] {percent:.1f}% "
-            f"(used 0x{fw_size:X} bytes of 0x{app_partition_size:X} of app partition)"
+            f"BRUCE: [{bar}] {percent:.1f}% (used 0x{fw_size:X} bytes of 0x{ota_size:X} of OTA partition)"
         )
-        if fw_size > app_partition_size:
-            print("[merge_bin] Error: firmware.bin exceeds application partition size")
+        if fw_size > ota_size:
+            print("[merge_bin] Error: firmware.bin exceeds OTA partition size")
             env.Exit(1)
 
     cmd = " ".join([
@@ -108,7 +107,7 @@ def _merge_bins_callback(target, source, env):
         "--output", q(out_bin),
         hex(boot_offset), q(boot_bin),
         hex(PART_TABLE_OFFSET), q(part_bin),
-        hex(app_partition_offset if app_partition_offset is not None else APP_OFFSET), q(app_bin),
+        hex(APP_OFFSET), q(app_bin),
     ])
 
     print("[merge_bin] Merging binaries:")
@@ -123,14 +122,12 @@ def _merge_bins_callback(target, source, env):
         except FileNotFoundError:
             size = 0
         print(f"[merge_bin] Success -> {out_bin} ({size} bytes)")
-        if app_partition_offset is not None and app_partition_size is not None:
-            app_end = app_partition_offset + app_partition_size
-            if size <= app_end:
+        if ota0_offset:
+            if size < (ota0_offset + ota_size):
                 print("[Final bin] Valid bin to upload")
             else:
                 print(
-                    f"[Final bin] Error: merged bin size 0x{size:X} exceeds "
-                    f"application partition end 0x{app_end:X}"
+                    f"[Final bin] Error: bin size 0x{size:X} exceeds ota_0 offset 0x{(ota0_offset+ota_size):X}"
                 )
                 env.Exit(1)
 
