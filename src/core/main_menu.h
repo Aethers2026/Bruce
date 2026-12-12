@@ -7,8 +7,10 @@
 #include "menu_items/ClockMenu.h"
 #include "menu_items/ConfigMenu.h"
 #include "menu_items/ConnectMenu.h"
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
 #include "menu_items/EthernetMenu.h"
 #include "menu_items/FMMenu.h"
+#endif
 #include "menu_items/FileMenu.h"
 #include "menu_items/GpsMenu.h"
 #include "menu_items/IRMenu.h"
@@ -22,7 +24,9 @@
 #if defined(BW16_ENABLED)
 #include "menu_items/BW16Menu.h"
 #endif
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
 #include "menu_items/WireToolsMenu.h"
+#endif
 class MainMenu {
 public:
     FileMenu fileMenu;
@@ -30,7 +34,6 @@ public:
     ClockMenu clockMenu;
     ConnectMenu connectMenu;
     ConfigMenu configMenu;
-    FMMenu fmMenu;
     GpsMenu gpsMenu;
     IRMenu irMenu;
     NRF24Menu nrf24Menu;
@@ -44,6 +47,9 @@ public:
 #endif
 #if !defined(LITE_VERSION)
     LoRaMenu loraMenu;
+#endif
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
+    FMMenu fmMenu;
     EthernetMenu ethernetMenu;
     WireToolsMenu wireToolsMenu;
 #endif
