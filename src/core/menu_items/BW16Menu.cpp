@@ -13,7 +13,7 @@ void BW16Menu::drawIcon(float scale) {
     tft.drawCentreString("5G", x, y - (15 * scale), 1);
 
     tft.setTextSize(max(2.5f, scale));
-    tft.drawCentreString("Hz", x, y + (10 * scale), 1);
+    tft.drawCentreString("", x, y + (10 * scale), 1);
 }
 
 static bool bw16_tick(void *ptr, bool) {
