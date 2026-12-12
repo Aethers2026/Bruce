@@ -15,10 +15,12 @@
 #include "menu_items/GpsMenu.h"
 #include "menu_items/IRMenu.h"
 #include "menu_items/LoRaMenu.h"
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
 #include "menu_items/NRF24.h"
-#include "menu_items/OthersMenu.h"
 #include "menu_items/RFIDMenu.h"
 #include "menu_items/RFMenu.h"
+#endif
+#include "menu_items/OthersMenu.h"
 #include "menu_items/ScriptsMenu.h"
 #include "menu_items/WifiMenu.h"
 #if defined(BW16_ENABLED)
@@ -36,10 +38,7 @@ public:
     ConfigMenu configMenu;
     GpsMenu gpsMenu;
     IRMenu irMenu;
-    NRF24Menu nrf24Menu;
     OthersMenu othersMenu;
-    RFIDMenu rfidMenu;
-    RFMenu rfMenu;
     ScriptsMenu scriptsMenu;
     WifiMenu wifiMenu;
 #if defined(BW16_ENABLED)
@@ -52,6 +51,11 @@ public:
     FMMenu fmMenu;
     EthernetMenu ethernetMenu;
     WireToolsMenu wireToolsMenu;
+#endif
+#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
+    NRF24Menu nrf24Menu;
+    RFIDMenu rfidMenu;
+    RFMenu rfMenu;
 #endif
 
     MainMenu();
