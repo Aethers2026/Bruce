@@ -1531,7 +1531,7 @@ void drawBatteryStatus(uint8_t bat) {
     const int innerY = battY + insetY + 1;
     const int innerW = max(0, barW - 2);
     const int innerH = max(0, barH - 2);
-    const uint8_t safeBattery = min<uint8_t>(bat, 100);
+    const uint8_t safeBattery = bat > 100 ? 100 : bat;
     const int fillW = (innerW * safeBattery) / 100;
 
     // Clear the complete inner cavity with the same background as the battery frame,
