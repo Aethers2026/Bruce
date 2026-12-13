@@ -24,8 +24,7 @@ static void drawAetherFocusSweep() {
     tft.drawFastHLine(right - corner, bottom, corner, accent);
     tft.drawFastVLine(right, bottom - corner, corner, accent);
 
-    // Static corner brackets are drawn on selection changes. The moving scan
-    // indicator is refreshed by loopOptions() at a fixed 20 FPS cadence.
+    // Static corner brackets are drawn on selection changes.
     (void)dim;
 }
 #endif
@@ -72,6 +71,9 @@ MainMenu::MainMenu() {
 #if defined(HAS_TOUCH)
     gridPageTapHandler = [](int x, int y, int currentIndex, int &newIndex) -> bool {
         return mainMenu.handleGridPageTap(x, y, currentIndex, newIndex);
+    };
+    gridIconAnimationHandler = [](int index, uint8_t iconSize) {
+        mainMenu.animateGridSelection(index, iconSize);
     };
 #endif
 }
@@ -269,6 +271,35 @@ void MainMenu::drawGrid(int index) {
 
     _gridLastIndex = index;
     _gridRedrawAll = false;
+}
+
+/*********************************************************************
+**  Function: animateGridSelection
+**  Pulses the selected menu icon without repainting its label or cell.
+**********************************************************************/
+void MainMenu::animateGridSelection(int index, uint8_t iconSize) {
+    const int itemCount = static_cast<int>(options.size());
+    if (index < 0 || index >= itemCount || index / _grid.cols < _gridScroll ||
+        index / _grid.cols >= _gridScroll + _grid.visibleRows) return;
+
+    MenuItemInterface *item = static_cast<MenuItemInterface *>(options[index].hoverPointer);
+    if (!item) return;
+
+    const int row = index / _grid.cols - _gridScroll;
+    const int col = index % _grid.cols;
+    const int x = _grid.x + col * _grid.cellW;
+    const int y = _grid.y + row * _grid.cellH;
+    const int centerX = x + _grid.cellW / 2;
+    const int centerY = y + 3 + _grid.iconBox / 2;
+    const int clearSize = _grid.iconBox + 4;
+
+    // Clear only the icon viewport; preserve the selected tile and its caption.
+    tft.fillRect(
+        centerX - clearSize / 2, y + 1, clearSize, clearSize,
+        bruceConfig.priColor
+    );
+    const int safeSize = min(static_cast<int>(iconSize), _grid.iconBox);
+    item->drawIconInBox(centerX, centerY, safeSize, bruceConfig.bgColor, bruceConfig.priColor);
 }
 
 /*********************************************************************
