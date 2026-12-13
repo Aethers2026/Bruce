@@ -11,6 +11,36 @@
 
 #define MAX_MENU_SIZE (int)(tftHeight / 25)
 
+#if defined(AETHER_STEALTH_UI)
+// A lightweight 20 FPS scanner. Only a small marker is repainted each frame;
+// no sprites, framebuffer, heap allocation, or blocking delay is used.
+static void drawAetherMenuAnimation() {
+    static int previousX = -1;
+    static unsigned long previousFrame = 0;
+    const unsigned long now = millis();
+    if (now - previousFrame < 50) return; // 20 FPS
+    previousFrame = now;
+
+    const int left = BORDER_OFFSET_FROM_SCREEN_EDGE + 2;
+    const int right = tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 3;
+    const int width = right - left;
+    if (width < 16) return;
+
+    const int markerW = 9;
+    const int travel = width - markerW;
+    const int phase = (now / 50) % (2 * travel);
+    const int offset = phase <= travel ? phase : 2 * travel - phase;
+    const int x = left + offset;
+    const int y = tftHeight - 5;
+
+    if (previousX >= left && previousX <= right - markerW)
+        tft.drawFastHLine(previousX, y, markerW, bruceConfig.bgColor);
+    tft.drawFastHLine(x, y, markerW, bruceConfig.priColor);
+    tft.drawPixel(x + markerW / 2, y - 1, bruceConfig.secColor);
+    previousX = x;
+}
+#endif
+
 uint8_t mainMenuGridColumns = 0;
 bool (*gridPageTapHandler)(int x, int y, int currentIndex, int &newIndex) = nullptr;
 
@@ -666,6 +696,12 @@ int loopOptions(
             firstRender = false;
             redraw = false;
         }
+
+#if defined(AETHER_STEALTH_UI)
+        // Keep the AETHER selection HUD alive even when the selected item is idle.
+        // 50 ms cadence = 20 FPS; input handling below remains responsive.
+        if (menuType == MENU_TYPE_MAIN) drawAetherMenuAnimation();
+#endif
 
 #if defined(HAS_TOUCH)
         // Tap the "[ x ]" close button to fire EscPress, same as the top-left zone used to.
