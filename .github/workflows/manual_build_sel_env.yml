@@ -182,6 +182,17 @@ jobs:
           echo "Building environment: ${{ env.SELECTED_ENV }}"
           platformio run -e "${{ env.SELECTED_ENV }}" | tee "build-${{ env.SELECTED_ENV }}.log"
 
+      - name: Stamp version into BIN filename
+        shell: bash
+        run: |
+          version="${{ steps.prepare_version.outputs.VERSION }}"
+          shopt -s nullglob
+          for file in Bruce-*.bin; do
+            mv "$file" "${file%.bin}-${version}.bin"
+          done
+          echo "Versioned BIN files:"
+          ls -la Bruce-*.bin
+
       - name: Build summary
         run: |
           if [[ -f "build-${{ env.SELECTED_ENV }}.log" ]]; then
