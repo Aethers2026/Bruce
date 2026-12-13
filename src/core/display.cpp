@@ -1291,6 +1291,25 @@ void drawStatusBar() {
         );
     }
 
+#if defined(AETHER_STEALTH_UI)
+    // Compact device identity plus clock/firmware; keep the centre clear for live status icons.
+    setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
+    tft.print("AETHER");
+    if (clock_set) {
+        const int clockX = BORDER_PAD_X + 6 * LW * FP + 5;
+        tft.fillRect(clockX, BORDER_PAD_X, LW * FP * 9, LH * FP, bruceConfig.bgColor);
+        setTftDisplay(clockX, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
+#if defined(HAS_RTC)
+        updateTimeStr(_rtc.getTimeStruct());
+#else
+        updateTimeStr(rtc.getTimeStruct());
+#endif
+        tft.print(timeStr);
+    } else {
+        setTftDisplay(BORDER_PAD_X + 6 * LW * FP + 5, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
+        tft.print("V" + String(BRUCE_VERSION));
+    }
+#else
     if (clock_set) {
         setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
         tft.fillRect(BORDER_PAD_X, BORDER_PAD_X, LW * FP * 10, LH * FP, bruceConfig.bgColor);
@@ -1304,6 +1323,7 @@ void drawStatusBar() {
         setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
         tft.print("BRUCE " + String(BRUCE_VERSION));
     }
+#endif
 
     int iconCount = 0;
     bool showSD = sdcardMounted;
