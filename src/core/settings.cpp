@@ -1898,18 +1898,17 @@ void setBuzzerPinMenu() {
 void setTheme() {
     FS *fs = &LittleFS;
     options = {
-        {"Little FS", [&]() { fs = &LittleFS; }},
-        {"Default",
+        {"AETHER Stealth (Default)",
          [&]() {
              bruceConfig.removeTheme();
              bruceConfig.themePath = "";
              bruceConfig.theme.fs = 0;
+             bruceConfig.setUiColor(DEFAULT_PRICOLOR);
              bruceConfig.secColor = DEFAULT_SECCOLOR;
              bruceConfig.bgColor = TFT_BLACK;
-             bruceConfig.setUiColor(DEFAULT_PRICOLOR);
 #ifdef HAS_RGB_LED
              bruceConfig.ledBright = 50;
-             bruceConfig.ledColor = 0x960064;
+             bruceConfig.ledColor = 0x00FF40;
              bruceConfig.ledEffect = 0;
              bruceConfig.ledEffectSpeed = 5;
              bruceConfig.ledEffectDirection = 1;
@@ -1917,7 +1916,8 @@ void setTheme() {
 #endif
              bruceConfig.saveFile();
              fs = nullptr;
-         }                                     },
+         }                                      },
+        {"Little FS", [&]() { fs = &LittleFS; }},
         {"Main Menu", [&]() { fs = nullptr; }  }
     };
     if (setupSdCard()) {
