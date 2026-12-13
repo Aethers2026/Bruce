@@ -26,13 +26,13 @@ static void drawAetherMenuAnimation(int selectedIndex) {
     const uint8_t phase = (now / 50) % 24;
     const uint8_t ramp = phase <= 12 ? phase : 24 - phase;
     const uint8_t scalePercent = 82 + (ramp * 18 / 12);
-    const uint8_t iconSize = max(12, (tftHeight / 3) * scalePercent / 100);
-    gridIconAnimationHandler(selectedIndex, iconSize);
+    gridIconAnimationHandler(selectedIndex, scalePercent);
 }
 #endif
 
 uint8_t mainMenuGridColumns = 0;
 bool (*gridPageTapHandler)(int x, int y, int currentIndex, int &newIndex) = nullptr;
+void (*gridIconAnimationHandler)(int index, uint8_t scalePercent) = nullptr;
 
 #if defined(HAS_TOUCH)
 static bool s_pageUpVisible = false, s_pageDownVisible = false;
