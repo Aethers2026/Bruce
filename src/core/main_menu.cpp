@@ -24,12 +24,9 @@ static void drawAetherFocusSweep() {
     tft.drawFastHLine(right - corner, bottom, corner, accent);
     tft.drawFastVLine(right, bottom - corner, corner, accent);
 
-    const int sweepWidth = right - left - 2;
-    for (int step = 0; step < 5; ++step) {
-        const int y = top + 5 + (bottom - top - 10) * step / 4;
-        tft.drawFastHLine(left + 1, y, sweepWidth, dim);
-        delay(12);
-    }
+    // Static corner brackets are drawn on selection changes. The moving scan
+    // indicator is refreshed by loopOptions() at a fixed 20 FPS cadence.
+    (void)dim;
 }
 #endif
 
