@@ -277,7 +277,7 @@ void MainMenu::drawGrid(int index) {
 **  Function: animateGridSelection
 **  Pulses the selected menu icon without repainting its label or cell.
 **********************************************************************/
-void MainMenu::animateGridSelection(int index, uint8_t iconSize) {
+void MainMenu::animateGridSelection(int index, uint8_t scalePercent) {
     const int itemCount = static_cast<int>(options.size());
     if (index < 0 || index >= itemCount || index / _grid.cols < _gridScroll ||
         index / _grid.cols >= _gridScroll + _grid.visibleRows) return;
@@ -298,7 +298,7 @@ void MainMenu::animateGridSelection(int index, uint8_t iconSize) {
         centerX - clearSize / 2, y + 1, clearSize, clearSize,
         bruceConfig.priColor
     );
-    const int safeSize = min(static_cast<int>(iconSize), _grid.iconBox);
+    const int safeSize = max(8, _grid.iconBox * static_cast<int>(scalePercent) / 100);
     item->drawIconInBox(centerX, centerY, safeSize, bruceConfig.bgColor, bruceConfig.priColor);
 }
 
