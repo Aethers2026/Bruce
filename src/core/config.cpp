@@ -15,6 +15,7 @@ JsonDocument BruceConfig::toJson() const {
 
     setting["dimmerSet"] = dimmerSet;
     setting["bright"] = bright;
+    setting["batteryMultiplier"] = batteryMultiplier;
     setting["automaticTimeUpdateViaNTP"] = automaticTimeUpdateViaNTP;
     setting["tmz"] = tmz;
     setting["dst"] = dst;
@@ -165,6 +166,11 @@ void BruceConfig::fromFile(bool checkFS) {
     } else {
         count++;
         log_e("Fail");
+    }
+    // Optional for backward compatibility with existing /bruce.conf files.
+    if (!setting["batteryMultiplier"].isNull()) {
+        batteryMultiplier = setting["batteryMultiplier"].as<float>();
+        if (batteryMultiplier < 1.0f || batteryMultiplier > 20.0f) batteryMultiplier = 0.0f;
     }
     if (!setting["automaticTimeUpdateViaNTP"].isNull()) {
         automaticTimeUpdateViaNTP = setting["automaticTimeUpdateViaNTP"].as<bool>();
