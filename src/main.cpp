@@ -540,9 +540,12 @@ void setup() {
 #if defined(AETHER_STEALTH_UI)
     // Aether Stealth palette: graphite black with a high-contrast terminal green.
     // Apply after loading user config; no filesystem writes and no impact on other boards.
-    bruceConfig._setUiColor(0x07E0, nullptr, nullptr);
-    bruceConfig.secColor = 0x03E0;
-    bruceConfig.bgColor = 0x0000;
+    // Migrate the stock Bruce palette to AETHER green while respecting a user-selected palette.
+    if (bruceConfig.priColor == 0xA80F || bruceConfig.priColor == DEFAULT_PRICOLOR) {
+        bruceConfig._setUiColor(DEFAULT_PRICOLOR, nullptr, nullptr);
+        bruceConfig.secColor = DEFAULT_SECCOLOR;
+        bruceConfig.bgColor = 0x0000;
+    }
 #endif
     RAM_LOG("after-storage"); // bruceConfig/bruceConfigPins loaded from FS
     begin_tft();
