@@ -3,6 +3,7 @@
 #include "core/wifi/wifi_common.h"
 #include "current_year.h"
 #include "display.h"
+#include "hal/power/gauge.h"
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
 #include "modules/bjs_interpreter/interpreter.h"
 #endif
