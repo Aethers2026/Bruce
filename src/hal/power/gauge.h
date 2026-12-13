@@ -5,6 +5,9 @@
 
 bool hal_gauge_init(const DeviceGauge &cfg);
 
+// Override the analog divider multiplier after ADC/multimeter calibration.
+void hal_gauge_set_analog_multiplier(float multiplier);
+
 int hal_gauge_get_percent();
 
 bool hal_gauge_is_charging();
