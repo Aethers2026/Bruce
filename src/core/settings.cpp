@@ -23,6 +23,77 @@
 
 int currentScreenBrightness = -1;
 
+/*********************************************************************
+**  Function: setBatteryCalibrationMenu
+**  Calibrate the analog battery divider against a multimeter reading.
+**********************************************************************/
+void setBatteryCalibrationMenu() {
+#if defined(ANALOG_BAT_PIN)
+#ifndef ANALOG_BAT_MULTIPLIER
+#define ANALOG_BAT_MULTIPLIER 2.0f
+#endif
+    pinMode(ANALOG_BAT_PIN, INPUT);
+    analogReadResolution(12);
+
+    // Average samples to reduce ADC noise before calculating the divider factor.
+    uint32_t adcTotal = 0;
+    for (int i = 0; i < 32; ++i) {
+        adcTotal += analogRead(ANALOG_BAT_PIN);
+        delay(2);
+    }
+    const float adcRaw = adcTotal / 32.0f;
+    const float pinVoltage = (adcRaw / 4095.0f) * 3.3f;
+    if (pinVoltage < 0.05f) {
+        displayError("Battery ADC reading is too low", true);
+        return;
+    }
+
+    const float currentMultiplier =
+        bruceConfig.batteryMultiplier > 0.0f ? bruceConfig.batteryMultiplier : ANALOG_BAT_MULTIPLIER;
+    const float estimatedBatteryVoltage = pinVoltage * currentMultiplier;
+
+    drawMainBorder(true);
+    tft.setTextSize(FM);
+    tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
+    tft.drawCentreString("BATTERY ADC CALIBRATION", tftWidth / 2, STATUS_BAR_HEIGHT + 8, 1);
+    tft.setTextSize(FP);
+    tft.drawString("ADC GPIO: " + String(ANALOG_BAT_PIN), 12, STATUS_BAR_HEIGHT + 34);
+    tft.drawString("ADC raw: " + String((int)adcRaw), 12, STATUS_BAR_HEIGHT + 50);
+    tft.drawString("ADC pin: " + String(pinVoltage, 3) + " V", 12, STATUS_BAR_HEIGHT + 66);
+    tft.drawString("Current estimate: " + String(estimatedBatteryVoltage, 3) + " V", 12, STATUS_BAR_HEIGHT + 82);
+    tft.drawString("Measure battery with multimeter.", 12, STATUS_BAR_HEIGHT + 104);
+    tft.drawString("Enter the actual battery voltage.", 12, STATUS_BAR_HEIGHT + 118);
+
+    String measuredText = num_keyboard(String(estimatedBatteryVoltage, 2), 6, "Actual battery voltage (V)");
+    if (measuredText == "\x1B" || measuredText.length() == 0) return;
+
+    const float measuredVoltage = measuredText.toFloat();
+    if (measuredVoltage < 2.5f || measuredVoltage > 5.5f) {
+        displayError("Voltage must be 2.50 - 5.50 V", true);
+        return;
+    }
+
+    const float calibratedMultiplier = measuredVoltage / pinVoltage;
+    if (calibratedMultiplier < 1.0f || calibratedMultiplier > 20.0f) {
+        displayError("Calculated ADC factor is invalid", true);
+        return;
+    }
+
+    bruceConfig.batteryMultiplier = calibratedMultiplier;
+    bruceConfig.saveFile();
+    hal_gauge_set_analog_multiplier(calibratedMultiplier);
+
+    displayMessage(
+        "Battery calibration saved\nActual: " + String(measuredVoltage, 3) +
+            " V\nADC factor: " + String(calibratedMultiplier, 4),
+        "OK"
+    );
+#else
+    displayError("Analog battery ADC is not enabled for this board", true);
+#endif
+}
+
+
 // This function comes from interface.h
 void _setBrightness(uint8_t brightval) {}
 
