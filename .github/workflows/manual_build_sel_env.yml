@@ -6,7 +6,7 @@ on:
       target_branch:
         description: 'Branch to build from'
         required: true
-        default: 'main'
+        default: 'fix/aether-board-mini-4mb-st7789'
         type: string
       environment:
         description: 'Select environment to build'
@@ -172,9 +172,28 @@ jobs:
 
           echo "VERSION=$version" >> $GITHUB_OUTPUT
 
-          # Apply version to platformio.ini (upstream method)
-          sed -i "s/-DBRUCE_VERSION=/-DBRUCE_VERSION='\"$version\"' ; /g" ./platformio.ini
-          sed -i "s/-DGIT_COMMIT_HASH='\"Homebrew\"'/!echo '-DGIT_COMMIT_HASH=\\\\\"'\$(git describe --always --dirty)'\\\\\"'/g" ./platformio.ini
+          # Stamp the exact version into the shared PlatformIO build flags.
+          VERSION_TO_STAMP="$version" python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          path = Path("platformio.ini")
+          source = path.read_text()
+          version = os.environ["VERSION_TO_STAMP"]
+          updated, count = re.subn(
+              r"(?m)^(\\s*-DBRUCE_VERSION=).*$",
+              lambda match: match.group(1) + "'\\\"" + version + "\\\"'",
+              source,
+          )
+          if count != 1:
+              raise SystemExit(f"Expected exactly one BRUCE_VERSION definition, found {count}")
+          path.write_text(updated)
+          print("Stamped BRUCE_VERSION:", version)
+          PY
+          grep -n -- '-DBRUCE_VERSION=' platformio.ini
+          grep -q -- "-DBRUCE_VERSION='\\\"$version\\\"'" platformio.ini || {
+            echo "BRUCE_VERSION stamp verification failed"; exit 1;
+          }
+          echo "Version source commit: ${GITHUB_SHA}"
 
       - name: Run Compile
         run: |
@@ -182,16 +201,41 @@ jobs:
           echo "Building environment: ${{ env.SELECTED_ENV }}"
           platformio run -e "${{ env.SELECTED_ENV }}" | tee "build-${{ env.SELECTED_ENV }}.log"
 
-      - name: Stamp version into BIN filename
+      - name: Stamp and verify firmware BIN filename
         shell: bash
+        env:
+          FIRMWARE_VERSION: ${{ steps.prepare_version.outputs.VERSION }}
         run: |
-          version="${{ steps.prepare_version.outputs.VERSION }}"
-          shopt -s nullglob
-          for file in Bruce-*.bin; do
-            mv "$file" "${file%.bin}-${version}.bin"
-          done
-          echo "Versioned BIN files:"
-          ls -la Bruce-*.bin
+          set -euo pipefail
+          target="Bruce-${SELECTED_ENV}-${FIRMWARE_VERSION}.bin"
+          source=""
+
+          # Prefer the board-specific package emitted by this repository's build scripts.
+          candidate="Bruce-${SELECTED_ENV}.bin"
+          if [[ -s "$candidate" ]]; then
+            source="$candidate"
+          elif [[ -s ".pio/build/${SELECTED_ENV}/firmware.bin" ]]; then
+            source=".pio/build/${SELECTED_ENV}/firmware.bin"
+          else
+            source="$(find . -type f \\( -name "Bruce-${SELECTED_ENV}.bin" -o -path "*/.pio/build/${SELECTED_ENV}/firmware.bin" \\) -not -path "./.git/*" -print -quit)"
+          fi
+
+          if [[ -z "$source" || ! -s "$source" ]]; then
+            echo "ERROR: Cannot find a non-empty firmware BIN for ${SELECTED_ENV}"
+            find . -type f -name '*.bin' -not -path './.git/*' -print
+            exit 1
+          fi
+
+          if [[ "$source" == "$target" ]]; then
+            echo "Firmware already has versioned name: $target"
+          else
+            mv "$source" "$target"
+          fi
+
+          test -s "$target"
+          echo "Verified firmware file:"
+          ls -lh "$target"
+          sha256sum "$target"
 
       - name: Build summary
         run: |
@@ -206,7 +250,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Bruce-${{ env.SELECTED_ENV }}-${{ steps.prepare_version.outputs.VERSION }}
-          path: Bruce-*.*
+          path: |
+            Bruce-${{ env.SELECTED_ENV }}-${{ steps.prepare_version.outputs.VERSION }}.bin
+            Bruce-*.*
           retention-days: 1
           if-no-files-found: error
 
@@ -217,6 +263,6 @@ jobs:
           echo "Firmware version: ${{ steps.prepare_version.outputs.VERSION }}"
           echo "Workflow run: #${{ github.run_number }}"
           echo "Git Hash: $(git describe --always --dirty)"
-          echo "The firmware version is compiled into BRUCE_VERSION in the binary."
+          echo "Verified versioned firmware: Bruce-${{ env.SELECTED_ENV }}-${{ steps.prepare_version.outputs.VERSION }}.bin"
           echo "Built files:"
           ls -la Bruce-*.* 2>/dev/null || echo "No Bruce files found"
