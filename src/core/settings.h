@@ -16,6 +16,8 @@ int gsetRotation(bool set = false);
 
 void setBrightnessMenu();
 
+void setBatteryCalibrationMenu();
+
 #if defined(HAS_RESISTIVE_TOUCH)
 // Touchscreen calibration (XPT2046). Stored in the NVS namespace "touch_cal", the same one the
 // Launcher uses, so both firmwares share it.
