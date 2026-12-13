@@ -3,6 +3,36 @@
 #include "utils.h"
 #include <globals.h>
 
+#if defined(AETHER_STEALTH_UI)
+// Lightweight focus sweep for the 320x172 Aether landscape display.
+// Uses immediate TFT primitives only: no sprites, heap allocation, or framebuffer.
+static void drawAetherFocusSweep() {
+    const int left = tftWidth / 2 - 57;
+    const int right = tftWidth / 2 + 57;
+    const int top = STATUS_BAR_HEIGHT + 5;
+    const int bottom = tftHeight - 32;
+    const uint16_t accent = bruceConfig.priColor;
+    const uint16_t dim = bruceConfig.secColor;
+    const int corner = 9;
+
+    tft.drawFastHLine(left, top, corner, accent);
+    tft.drawFastVLine(left, top, corner, accent);
+    tft.drawFastHLine(right - corner, top, corner, accent);
+    tft.drawFastVLine(right, top, corner, accent);
+    tft.drawFastHLine(left, bottom, corner, accent);
+    tft.drawFastVLine(left, bottom - corner, corner, accent);
+    tft.drawFastHLine(right - corner, bottom, corner, accent);
+    tft.drawFastVLine(right, bottom - corner, corner, accent);
+
+    const int sweepWidth = right - left - 2;
+    for (int step = 0; step < 5; ++step) {
+        const int y = top + 5 + (bottom - top - 10) * step / 4;
+        tft.drawFastHLine(left + 1, y, sweepWidth, dim);
+        delay(12);
+    }
+}
+#endif
+
 MainMenu::MainMenu() {
     _menuItems = {
         &wifiMenu,
@@ -67,6 +97,9 @@ void MainMenu::begin(void) {
         float scale = float((float)tftWidth / (float)240);
         if (bruceConfigPins.rotation & 0b01) scale = float((float)tftHeight / (float)135);
         obj->draw(scale);
+#if defined(AETHER_STEALTH_UI)
+        drawAetherFocusSweep();
+#endif
 #if defined(HAS_TOUCH)
         TouchFooter();
 #endif
