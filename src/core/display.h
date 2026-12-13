@@ -23,6 +23,8 @@ extern uint8_t mainMenuGridColumns;
 // the grid without display.cpp depending on MainMenu's header. Returns true and writes newIndex
 // when (x, y) landed in the page zone (only meaningful when mainMenuGridColumns > 1).
 extern bool (*gridPageTapHandler)(int x, int y, int currentIndex, int &newIndex);
+// Registered by MainMenu; redraws the selected grid icon at the requested pulse size.
+extern void (*gridIconAnimationHandler)(int index, uint8_t iconSize);
 
 void panelSleep(bool on);
 void turnOffDisplay();
