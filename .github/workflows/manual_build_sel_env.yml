@@ -172,27 +172,24 @@ jobs:
 
           echo "VERSION=$version" >> $GITHUB_OUTPUT
 
-          # Stamp the exact version into the shared PlatformIO build flags.
+          # Stamp and assert the exact version in PlatformIO's inherited build_flags.
           VERSION_TO_STAMP="$version" python3 - <<'PY'
           from pathlib import Path
-          import os, re
+          import os
           path = Path("platformio.ini")
-          source = path.read_text()
+          lines = path.read_text().splitlines()
           version = os.environ["VERSION_TO_STAMP"]
-          updated, count = re.subn(
-              r"(?m)^(\\s*-DBRUCE_VERSION=).*$",
-              lambda match: match.group(1) + "'\\\"" + version + "\\\"'",
-              source,
-          )
-          if count != 1:
-              raise SystemExit(f"Expected exactly one BRUCE_VERSION definition, found {count}")
-          path.write_text(updated)
-          print("Stamped BRUCE_VERSION:", version)
+          matches = [i for i, line in enumerate(lines) if line.lstrip().startswith("-DBRUCE_VERSION=")]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one BRUCE_VERSION definition, found {len(matches)}")
+          indent = lines[matches[0]][:len(lines[matches[0]]) - len(lines[matches[0]].lstrip())]
+          lines[matches[0]] = indent + "-DBRUCE_VERSION='" + chr(34) + version + chr(34) + "'"
+          path.write_text("\n".join(lines) + "\n")
+          expected = "-DBRUCE_VERSION='" + chr(34) + version + chr(34) + "'"
+          if expected not in path.read_text():
+              raise SystemExit("BRUCE_VERSION verification failed")
+          print("Verified compile-time version:", version)
           PY
-          grep -n -- '-DBRUCE_VERSION=' platformio.ini
-          grep -q -- "-DBRUCE_VERSION='\\\"$version\\\"'" platformio.ini || {
-            echo "BRUCE_VERSION stamp verification failed"; exit 1;
-          }
           echo "Version source commit: ${GITHUB_SHA}"
 
       - name: Run Compile
