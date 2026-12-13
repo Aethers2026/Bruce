@@ -20,6 +20,8 @@ static BQ27220 gauge;
 
 static int8_t analogPin = ANALOG_BAT_PIN;
 static float analogMultiplier = ANALOG_BAT_MULTIPLIER;
+// Keep the user calibration separate so hal_gauge_init() cannot overwrite it.
+static float calibratedMultiplierOverride = 0.0f;
 static uint16_t analogMinMv = ANALOG_BAT_MIN_MV;
 static uint16_t analogMaxMv = ANALOG_BAT_MAX_MV;
 static bool analogReady = false;
@@ -50,7 +52,10 @@ static float analogMv() {
 
 void hal_gauge_set_analog_multiplier(float multiplier) {
 #if defined(ANALOG_BAT_PIN)
-    if (multiplier >= 1.0f && multiplier <= 20.0f) analogMultiplier = multiplier;
+    if (multiplier >= 1.0f && multiplier <= 20.0f) {
+        calibratedMultiplierOverride = multiplier;
+        analogMultiplier = multiplier;
+    }
 #else
     (void)multiplier;
 #endif
@@ -64,6 +69,9 @@ bool hal_gauge_init(const DeviceGauge &cfg) {
 #elif defined(ANALOG_BAT_PIN)
     if (cfg.analog_pin >= 0) analogPin = cfg.analog_pin;
     if (cfg.analog_multiplier > 0) analogMultiplier = cfg.analog_multiplier;
+    // The multimeter calibration has priority over the board's default factor,
+    // including when it was loaded before gauge initialization.
+    if (calibratedMultiplierOverride > 0.0f) analogMultiplier = calibratedMultiplierOverride;
     if (cfg.analog_min_mv > 0) analogMinMv = cfg.analog_min_mv;
     if (cfg.analog_max_mv > 0) analogMaxMv = cfg.analog_max_mv;
     analogReady = false;
