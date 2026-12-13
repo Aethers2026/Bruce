@@ -164,9 +164,11 @@ jobs:
         run: |
           echo "Preparing PlatformIO configuration..."
 
-          # Manual builds always use commit SHA (simple and logical)
-          version="${GITHUB_SHA::7}"
-          echo "Using commit SHA: $version"
+          # Monotonic firmware version per workflow run + source commit.
+          # GITHUB_RUN_NUMBER increments for each new run of this workflow.
+          version="AETHER-v${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          echo "Firmware version: $version"
+          echo "Workflow run number: ${GITHUB_RUN_NUMBER}"
 
           echo "VERSION=$version" >> $GITHUB_OUTPUT
 
@@ -192,7 +194,7 @@ jobs:
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Bruce-${{ env.SELECTED_ENV }}
+          name: Bruce-${{ env.SELECTED_ENV }}-${{ steps.prepare_version.outputs.VERSION }}
           path: Bruce-*.*
           retention-days: 1
           if-no-files-found: error
@@ -201,7 +203,9 @@ jobs:
         run: |
           echo "Build completed successfully!"
           echo "Environment: ${{ env.SELECTED_ENV }}"
-          echo "Version: ${{ steps.prepare_version.outputs.VERSION }}"
+          echo "Firmware version: ${{ steps.prepare_version.outputs.VERSION }}"
+          echo "Workflow run: #${{ github.run_number }}"
           echo "Git Hash: $(git describe --always --dirty)"
+          echo "The firmware version is compiled into BRUCE_VERSION in the binary."
           echo "Built files:"
           ls -la Bruce-*.* 2>/dev/null || echo "No Bruce files found"
