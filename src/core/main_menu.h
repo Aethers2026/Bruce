@@ -67,6 +67,7 @@ public:
 
     // Grid layout rendering (bruceConfig.mainMenuStyle == MAIN_MENU_GRID)
     void drawGrid(int index);
+    void animateGridSelection(int index, uint8_t iconSize);
     int gridIndexOf(MenuItemInterface *item);
 
     // Registered as gridPageTapHandler (see display.h) so loopOptions() can offer a page-up/down
