@@ -48,6 +48,7 @@ public:
     //  Settings
     int dimmerSet = 60;
     int bright = 100;
+    float batteryMultiplier = 0.0f; // ADC divider calibration; 0 uses the board default
     bool automaticTimeUpdateViaNTP = true;
     float tmz = 0;
     bool dst = false;
