@@ -1525,22 +1525,30 @@ void drawBatteryStatus(uint8_t bat) {
         tft.drawRightString((bat == 100 ? "" : " ") + String(bat) + "%", battX - textGap, textY, 1);
     }
 
+    // Keep every refresh and fill pixel inside the battery outline. The extra
+    // one-pixel inset protects the rounded border from TFT_eSPI's edge rasterization.
+    const int innerX = battX + insetX + 1;
+    const int innerY = battY + insetY + 1;
+    const int innerW = max(0, barW - 2);
+    const int innerH = max(0, barH - 2);
+    const uint8_t safeBattery = min<uint8_t>(bat, 100);
+    const int fillW = (innerW * safeBattery) / 100;
+
+    // Clear the complete inner cavity with the same background as the battery frame,
+    // then paint the charge level. This prevents stale pixels after a percentage drop.
+    tft.fillRoundRect(innerX, innerY, innerW, innerH, 1, bruceConfig.bgColor);
+    if (fillW > 0) {
+        tft.fillRoundRect(innerX, innerY, min(fillW, innerW), innerH, 1, barcolor);
+    }
+
+    // Segment marks are clipped to the inner cavity and never touch the outer frame.
+    if (innerH > 0 && innerW > 2) {
+        const int divider1 = innerX + innerW / 3;
+        const int divider2 = innerX + (2 * innerW) / 3;
+        tft.drawFastVLine(divider1, innerY, innerH, bruceConfig.bgColor);
+        tft.drawFastVLine(divider2, innerY, innerH, bruceConfig.bgColor);
+    }
     tft.drawRoundRect(battX, battY, battW, battH, 2, color);
-    tft.fillRoundRect(battX + insetX, battY + insetY, barW * bat / 100, barH, 1, barcolor);
-    tft.drawLine(
-        battX + insetX + barW / 3,
-        battY + insetY,
-        battX + insetX + barW / 3,
-        battY + insetY + barH,
-        bruceConfig.bgColor
-    );
-    tft.drawLine(
-        battX + insetX + 2 * barW / 3,
-        battY + insetY,
-        battX + insetX + 2 * barW / 3,
-        battY + insetY + barH,
-        bruceConfig.bgColor
-    );
 }
 
 void drawWireguardStatus(int x, int y) {
