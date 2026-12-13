@@ -307,6 +307,35 @@ void boot_screen_anim() {
     else if (boot_img == 0 && LittleFS.exists("/boot.gif")) boot_img = 4;
     if (bruceConfig.theme.boot_img) boot_img = 5; // override others
 
+#if defined(AETHER_STEALTH_UI)
+    // Dynamic AETHER boot sequence. Custom boot images remain supported below.
+    if (boot_img == 0) {
+        const uint16_t accent = bruceConfig.priColor;
+        const int barX = tftWidth / 4;
+        const int barW = tftWidth / 2;
+        const int barY = tftHeight / 2 + 24;
+        for (int frame = 0; frame < 30; ++frame) {
+            tft.fillRect(0, 34, tftWidth, tftHeight - 38, bruceConfig.bgColor);
+            tft.setTextColor(accent, bruceConfig.bgColor);
+            tft.setTextSize(3);
+            tft.drawCentreString("AETHER", tftWidth / 2, tftHeight / 2 - 34, 1);
+            tft.setTextSize(FP);
+            tft.drawCentreString("CYBER OPERATIONS", tftWidth / 2, tftHeight / 2 - 7, 1);
+            tft.drawRect(barX, barY, barW, 7, accent);
+            int fillW = (barW - 2) * (frame + 1) / 30;
+            tft.fillRect(barX + 1, barY + 1, fillW, 5, accent);
+            int scanY = tftHeight / 2 - 40 + ((frame * 5) % 78);
+            tft.drawFastHLine(tftWidth / 5, scanY, 3 * tftWidth / 5, bruceConfig.secColor);
+            tft.drawCentreString(frame < 29 ? "INITIALIZING SYSTEM" : "SYSTEM READY",
+                                 tftWidth / 2, barY + 13, 1);
+            delay(35);
+            if (check(AnyKeyPress)) break;
+        }
+        tft.fillScreen(bruceConfig.bgColor);
+        return;
+    }
+#endif
+
     tft.drawPixel(0, 0, 0);       // Forces back communication with TFT, to avoid ghosting
                                   // Start image loop
     while (millis() < i + 7000) { // boot image lasts for 5 secs
@@ -508,6 +537,13 @@ void setup() {
 
     _pre_storage_gpio();
     begin_storage();
+#if defined(AETHER_STEALTH_UI)
+    // Aether Stealth palette: graphite black with a high-contrast terminal green.
+    // Apply after loading user config; no filesystem writes and no impact on other boards.
+    bruceConfig._setUiColor(0x07E0, nullptr, nullptr);
+    bruceConfig.secColor = 0x03E0;
+    bruceConfig.bgColor = 0x0000;
+#endif
     RAM_LOG("after-storage"); // bruceConfig/bruceConfigPins loaded from FS
     begin_tft();
     init_clock();
