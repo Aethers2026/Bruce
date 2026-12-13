@@ -84,10 +84,10 @@ void setBatteryCalibrationMenu() {
     bruceConfig.saveFile();
     hal_gauge_set_analog_multiplier(calibratedMultiplier);
 
-    displayMessage(
-        "Battery calibration saved\nActual: " + String(measuredVoltage, 3) +
-            " V\nADC factor: " + String(calibratedMultiplier, 4),
-        "OK"
+    displaySuccess(
+        "Battery calibration saved | Actual: " + String(measuredVoltage, 3) +
+        " V | ADC factor: " + String(calibratedMultiplier, 4),
+        true
     );
 #else
     displayError("Analog battery ADC is not enabled for this board", true);
