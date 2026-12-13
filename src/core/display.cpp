@@ -33,8 +33,10 @@ static void drawAetherMenuAnimation() {
     const int x = left + offset;
     const int y = tftHeight - 5;
 
-    if (previousX >= left && previousX <= right - markerW)
+    if (previousX >= left && previousX <= right - markerW) {
         tft.drawFastHLine(previousX, y, markerW, bruceConfig.bgColor);
+        tft.drawPixel(previousX + markerW / 2, y - 1, bruceConfig.bgColor);
+    }
     tft.drawFastHLine(x, y, markerW, bruceConfig.priColor);
     tft.drawPixel(x + markerW / 2, y - 1, bruceConfig.secColor);
     previousX = x;
