@@ -1,4 +1,5 @@
 #include "core/main_menu.h"
+#include "hal/power/gauge.h"
 #include <globals.h>
 
 #include "core/bus_HAL.h"
@@ -187,6 +188,9 @@ void begin_storage() {
     RAM_LOG("after LittleFS");
     bool checkFS = setupSdCard();
     bruceConfig.fromFile(checkFS);
+    if (bruceConfig.batteryMultiplier > 0.0f) {
+        hal_gauge_set_analog_multiplier(bruceConfig.batteryMultiplier);
+    }
     bruceConfigPins.fromFile(checkFS);
 }
 
