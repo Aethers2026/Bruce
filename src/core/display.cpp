@@ -12,34 +12,22 @@
 #define MAX_MENU_SIZE (int)(tftHeight / 25)
 
 #if defined(AETHER_STEALTH_UI)
-// A lightweight 20 FPS scanner. Only a small marker is repainted each frame;
-// no sprites, framebuffer, heap allocation, or blocking delay is used.
-static void drawAetherMenuAnimation() {
-    static int previousX = -1;
+// Non-blocking pulse animation rendered directly on the selected menu icon.
+// 50 ms cadence keeps the effect smooth without delaying menu input handling.
+static void drawAetherMenuAnimation(int selectedIndex) {
     static unsigned long previousFrame = 0;
     const unsigned long now = millis();
     if (now - previousFrame < 50) return; // 20 FPS
     previousFrame = now;
 
-    const int left = BORDER_OFFSET_FROM_SCREEN_EDGE + 2;
-    const int right = tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 3;
-    const int width = right - left;
-    if (width < 16) return;
+    if (!gridIconAnimationHandler || mainMenuGridColumns == 0) return;
 
-    const int markerW = 9;
-    const int travel = width - markerW;
-    const int phase = (now / 50) % (2 * travel);
-    const int offset = phase <= travel ? phase : 2 * travel - phase;
-    const int x = left + offset;
-    const int y = tftHeight - 5;
-
-    if (previousX >= left && previousX <= right - markerW) {
-        tft.drawFastHLine(previousX, y, markerW, bruceConfig.bgColor);
-        tft.drawPixel(previousX + markerW / 2, y - 1, bruceConfig.bgColor);
-    }
-    tft.drawFastHLine(x, y, markerW, bruceConfig.priColor);
-    tft.drawPixel(x + markerW / 2, y - 1, bruceConfig.secColor);
-    previousX = x;
+    // Smooth breathing scale: 82% -> 100% -> 82% of the icon viewport.
+    const uint8_t phase = (now / 50) % 24;
+    const uint8_t ramp = phase <= 12 ? phase : 24 - phase;
+    const uint8_t scalePercent = 82 + (ramp * 18 / 12);
+    const uint8_t iconSize = max(12, (tftHeight / 3) * scalePercent / 100);
+    gridIconAnimationHandler(selectedIndex, iconSize);
 }
 #endif
 
@@ -700,9 +688,9 @@ int loopOptions(
         }
 
 #if defined(AETHER_STEALTH_UI)
-        // Keep the AETHER selection HUD alive even when the selected item is idle.
-        // 50 ms cadence = 20 FPS; input handling below remains responsive.
-        if (menuType == MENU_TYPE_MAIN) drawAetherMenuAnimation();
+        // Animate the selected menu icon in place while the selection is idle.
+        if (menuType == MENU_TYPE_MAIN && bruceConfig.mainMenuStyle == MAIN_MENU_GRID)
+            drawAetherMenuAnimation(index);
 #endif
 
 #if defined(HAS_TOUCH)
