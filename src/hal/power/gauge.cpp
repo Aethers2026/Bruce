@@ -48,6 +48,14 @@ static float analogMv() {
 #include <driver/usb_serial_jtag.h>
 #endif
 
+void hal_gauge_set_analog_multiplier(float multiplier) {
+#if defined(ANALOG_BAT_PIN)
+    if (multiplier >= 1.0f && multiplier <= 20.0f) analogMultiplier = multiplier;
+#else
+    (void)multiplier;
+#endif
+}
+
 bool hal_gauge_init(const DeviceGauge &cfg) {
 #if defined(GAUGE_BQ27220)
     if (cfg.design_capacity_mah == 0) return true; // don't do anything
