@@ -72,10 +72,10 @@ MainMenu::MainMenu() {
     gridPageTapHandler = [](int x, int y, int currentIndex, int &newIndex) -> bool {
         return mainMenu.handleGridPageTap(x, y, currentIndex, newIndex);
     };
-    gridIconAnimationHandler = [](int index, uint8_t iconSize) {
-        mainMenu.animateGridSelection(index, iconSize);
-    };
 #endif
+    gridIconAnimationHandler = [](int index, uint8_t scalePercent) {
+        mainMenu.animateGridSelection(index, scalePercent);
+    };
 }
 
 MainMenu::~MainMenu() {}
