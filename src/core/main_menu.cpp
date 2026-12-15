@@ -211,8 +211,6 @@ void MainMenu::drawCarouselSelection(int index) {
 
             float distance = slot < 0 ? -slot : slot;
             if (distance > 1.0f) distance = 1.0f;
-            bool selected = (offset == 0 && shift == 0.0f) ||
-                            (slideDirection != 0 && fabsf(slot) < 0.12f);
             int iconBox = 78 - static_cast<int>(34.0f * distance);
             int x = centerX + static_cast<int>(slot * spacing);
             uint16_t iconColor = distance < 0.45f ? accent : muted;
