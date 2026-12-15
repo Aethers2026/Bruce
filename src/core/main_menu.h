@@ -23,9 +23,6 @@
 #include "menu_items/OthersMenu.h"
 #include "menu_items/ScriptsMenu.h"
 #include "menu_items/WifiMenu.h"
-#if defined(BW16_ENABLED)
-#include "menu_items/BW16Menu.h"
-#endif
 #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
 #include "menu_items/WireToolsMenu.h"
 #endif
@@ -41,9 +38,6 @@ public:
     OthersMenu othersMenu;
     ScriptsMenu scriptsMenu;
     WifiMenu wifiMenu;
-#if defined(BW16_ENABLED)
-    BW16Menu bw16Menu;
-#endif
 #if !defined(LITE_VERSION)
     LoRaMenu loraMenu;
 #endif
