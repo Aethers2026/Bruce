@@ -570,7 +570,7 @@ int loopOptions(
 
     bool useTapToSelect = menuType == MENU_TYPE_REGULAR ||
                           (bruceConfig.mainMenuStyle == MAIN_MENU_GRID && menuType == MENU_TYPE_MAIN);
-    if (menuType == MENU_TYPE_SUBMENU) {
+    if (menuType == MENU_TYPE_SUBMENU || menuType == MENU_TYPE_AETHER_WIFI) {
         useTapToSelect = false;
         touchZoneOutsideFooterEnabled = true;
     }
@@ -670,6 +670,7 @@ int loopOptions(
 
             if (!renderedByLambda) {
                 if (menuType == MENU_TYPE_SUBMENU) drawSubmenu(index, options, subText);
+                else if (menuType == MENU_TYPE_AETHER_WIFI) drawAetherWifiMenu(index, options, subText);
                 else
                     coord = drawOptions(
                         index,
@@ -1291,6 +1292,72 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
     tft.drawString(
         "[ x ]", tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 2 - escW, BORDER_OFFSET_FROM_SCREEN_EDGE + 2, 1
     );
+    TouchFooter();
+#endif
+}
+
+void drawAetherWifiMenu(int index, std::vector<Option> &options, const char *title) {
+    if (options.empty()) return;
+    if (index < 0 || index >= static_cast<int>(options.size())) index = 0;
+
+    const uint16_t bg = bruceConfig.bgColor;
+    const uint16_t accent = bruceConfig.priColor;
+    const uint16_t muted = bruceConfig.secColor;
+    const int left = BORDER_OFFSET_FROM_SCREEN_EDGE + 3;
+    const int width = tftWidth - 2 * left;
+    const int headerY = STATUS_BAR_HEIGHT + 2;
+    const int cardY = headerY + 37;
+    const int cardH = 43;
+    const int cardX = left + 5;
+    const int cardW = width - 10;
+
+    drawStatusBar();
+    tft.fillRect(left, STATUS_BAR_HEIGHT, width, tftHeight - STATUS_BAR_HEIGHT - BORDER_OFFSET_FROM_SCREEN_EDGE, bg);
+
+    tft.setTextSize(FM);
+    tft.setTextColor(accent, bg);
+    tft.drawString(String("WI-FI  /  ") + title, left + 5, headerY, 1);
+    tft.drawFastHLine(left + 5, headerY + 17, width - 10, getColorVariation(accent, 35));
+
+    // The immediately adjacent actions remain visible to make the list position obvious.
+    if (index > 0) {
+        tft.setTextColor(muted, bg);
+        String previous = String(options[index - 1].label);
+        if (previous.length() > 34) previous = previous.substring(0, 31) + "...";
+        tft.drawCentreString(previous, tftWidth / 2, headerY + 20, 1);
+    }
+
+    const uint16_t cardFill = blendColors(bg, accent, 34);
+    tft.fillRoundRect(cardX, cardY, cardW, cardH, 7, cardFill);
+    tft.drawRoundRect(cardX, cardY, cardW, cardH, 7, accent);
+    tft.fillRoundRect(cardX + 3, cardY + 5, 4, cardH - 10, 2, accent);
+
+    String selected = String(options[index].label);
+    if (selected.length() > 27) selected = selected.substring(0, 24) + "...";
+    tft.setTextColor(options[index].enabled ? TFT_WHITE : TFT_DARKGREY, cardFill);
+    tft.setTextSize(FG);
+    tft.drawCentreString(selected, tftWidth / 2 + 2, cardY + 13, SMOOTH_FONT);
+
+    tft.setTextSize(FM);
+    tft.setTextColor(getColorVariation(accent, 20), bg);
+    String position = String(index + 1) + " / " + String(options.size());
+    tft.drawRightString(position, left + width - 5, cardY + 15, 1);
+
+    if (index + 1 < static_cast<int>(options.size())) {
+        tft.setTextColor(muted, bg);
+        String next = String(options[index + 1].label);
+        if (next.length() > 34) next = next.substring(0, 31) + "...";
+        tft.drawCentreString(next, tftWidth / 2, cardY + cardH + 10, 1);
+    }
+
+    tft.setTextColor(getColorVariation(accent, 15), bg);
+    tft.drawCentreString("UP / DOWN  SELECT", tftWidth / 2, tftHeight - 17, 1);
+
+#if defined(HAS_TOUCH)
+    tft.setTextColor(getColorVariation(accent), bg);
+    int escW = 5 * LW * FM + 4;
+    tft.drawString("[ x ]", tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE - 2 - escW,
+                   BORDER_OFFSET_FROM_SCREEN_EDGE + 2, 1);
     TouchFooter();
 #endif
 }
