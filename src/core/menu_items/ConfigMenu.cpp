@@ -28,9 +28,6 @@ void ConfigMenu::optionsMenu() {
 #ifdef HAS_RGB_LED
             {"LED Config",    [this]() { ledMenu(); }      },
 #endif
-#if !defined(LITE_VERSION)
-            {"Audio Config",  [this]() { audioMenu(); }    },
-#endif
             {"System Config", [this]() { systemMenu(); }   },
             {"Power",         [this]() { powerMenu(); }    },
         };
@@ -123,35 +120,6 @@ void ConfigMenu::ledMenu() {
     }
 }
 #endif
-/*********************************************************************
-**  Function: audioMenu
-**  Audio configuration submenu with auto-rebuild for toggles
-**********************************************************************/
-void ConfigMenu::audioMenu() {
-    while (true) {
-        std::vector<Option> localOptions = {
-#if !defined(LITE_VERSION)
-            {String("Sound: ") + (bruceConfig.soundEnabled ? "ON" : "OFF"),
-                                                                [this]() {
-                 // Toggle sound setting
-                 bruceConfig.soundEnabled = !bruceConfig.soundEnabled;
-                 bruceConfig.saveFile();
-             }                                                                            },
-#if defined(HAS_SPEAKER)
-            {"Sound Volume",                                                [this]() { setSoundVolume(); }},
-#endif  //  HAS_SPEAKER
-#endif  //  LITE_VERSION
-            {"Back",                                                        []() {}                       },
-        };
-
-        int selected = loopOptions(localOptions, MENU_TYPE_SUBMENU, "Audio Config");
-
-        // Exit only if user pressed Back or ESC
-        if (selected == -1 || selected == localOptions.size() - 1) { return; }
-        // Menu rebuilds to update toggle label
-    }
-}
-
 /*********************************************************************
 **  Function: systemMenu
 **  System configuration submenu with auto-rebuild for toggles
