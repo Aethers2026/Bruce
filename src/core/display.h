@@ -14,6 +14,7 @@
 #define MENU_TYPE_MAIN 0
 #define MENU_TYPE_SUBMENU 1
 #define MENU_TYPE_REGULAR 2
+#define MENU_TYPE_AETHER_WIFI 3
 
 // Columns of the main menu grid layout, set by MainMenu::begin().
 // 0 means the carousel layout is active and navigation stays linear.
@@ -196,6 +197,7 @@ Opt_Coord drawOptions(
 );
 
 void drawSubmenu(int index, std::vector<Option> &options, const char *title);
+void drawAetherWifiMenu(int index, std::vector<Option> &options, const char *title);
 
 void drawStatusBar();
 void drawMainBorder(bool clear = true);
