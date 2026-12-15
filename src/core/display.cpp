@@ -653,7 +653,7 @@ int loopOptions(
             }
             if (millis() - _clock_bat_timer > 30000) {
                 _clock_bat_timer = millis();
-                drawStatusBar(false); // refresh battery/status without showing the clock on Main Menu
+                drawStatusBar(); // refresh battery/status on Main Menu
             }
         }
 
@@ -1295,7 +1295,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
 #endif
 }
 
-void drawStatusBar(bool showClock) {
+void drawStatusBar() {
     uint8_t bat = getBattery();
     if (bat > 0) drawBatteryStatus(bat);
 
@@ -1318,23 +1318,9 @@ void drawStatusBar(bool showClock) {
     }
 
 #if defined(AETHER_STEALTH_UI)
-    // Compact device identity plus clock/firmware; keep the centre clear for live status icons.
+    // AETHER identity only: no clock or firmware version in the status bar.
     setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
     tft.print("AETHER");
-    if (clock_set && showClock) {
-        const int clockX = BORDER_PAD_X + 6 * LW * FP + 5;
-        tft.fillRect(clockX, BORDER_PAD_X, LW * FP * 9, LH * FP, bruceConfig.bgColor);
-        setTftDisplay(clockX, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
-#if defined(HAS_RTC)
-        updateTimeStr(_rtc.getTimeStruct());
-#else
-        updateTimeStr(rtc.getTimeStruct());
-#endif
-        tft.print(timeStr);
-    } else {
-        setTftDisplay(BORDER_PAD_X + 6 * LW * FP + 5, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
-        tft.print("V" + String(BRUCE_VERSION));
-    }
 #else
     if (clock_set) {
         setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
