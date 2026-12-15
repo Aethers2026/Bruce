@@ -4,6 +4,9 @@
 // https://github.com/justcallmekoko/ESP32Marauder/wiki/arduino-ide-setup But change the file in:
 // C:\Users\<YOur User>\AppData\Local\Arduino15\packages\m5stack\hardware\esp32\2.0.9
 #include "wifi_atks.h"
+#if defined(BW16_ENABLED)
+#include "core/menu_items/BW16Menu.h"
+#endif
 #include "core/display.h"
 #include "core/main_menu.h"
 #include "core/mykeyboard.h"
@@ -255,6 +258,12 @@ void wifi_atk_menu() {
     bool scanAtks = false;
     options = {
         {"Target Atks",     [&]() { scanAtks = true; }     },
+#if defined(BW16_ENABLED)
+        {"WiFi 5G (BW16)", []() {
+             BW16Menu bw16Menu;
+             bw16Menu.optionsMenu();
+         }},
+#endif
 #ifndef LITE_VERSION
         {"Karma Attack",    [=]() { karma_setup(); }       },
 #endif
