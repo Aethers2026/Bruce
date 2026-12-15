@@ -114,7 +114,7 @@ void WifiMenu::optionsMenu() {
 
     addOptionToMainMenu();
 
-    loopOptions(options, MENU_TYPE_SUBMENU, "WiFi");
+    loopOptions(options, MENU_TYPE_AETHER_WIFI, "TOOLS");
 
     options.clear();
 }
