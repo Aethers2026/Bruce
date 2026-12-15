@@ -23,7 +23,7 @@
 #include "menu_items/OthersMenu.h"
 #include "menu_items/ScriptsMenu.h"
 #include "menu_items/WifiMenu.h"
-#if !defined(AETHER_DISABLE_UNUSED_FEATURES)
+#if !defined(LITE_VERSION)
 #include "menu_items/WireToolsMenu.h"
 #endif
 class MainMenu {
@@ -44,6 +44,8 @@ public:
 #if !defined(LITE_VERSION) && !defined(AETHER_DISABLE_UNUSED_FEATURES)
     FMMenu fmMenu;
     EthernetMenu ethernetMenu;
+#endif
+#if !defined(LITE_VERSION)
     WireToolsMenu wireToolsMenu;
 #endif
 #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
