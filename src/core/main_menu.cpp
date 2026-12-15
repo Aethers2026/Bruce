@@ -84,15 +84,30 @@ void MainMenu::begin(void) {
     returnToMenu = false;
     options = {};
 
+#if defined(AETHER_STEALTH_UI)
+    // Aether's landscape UI uses a horizontal carousel with neighbouring modules visible.
+    // Keep the grid available on other boards, but use the requested carousel on Aether.
+    bool gridStyle = false;
+#else
     bool gridStyle = bruceConfig.mainMenuStyle == MAIN_MENU_GRID;
+#endif
 
     // Option::hover is a plain function pointer, so both renderers stay capture-less
     // and the grid one resolves its own position from the item pointer it receives.
     bool (*renderItem)(void *menuItem, bool shouldRender) = [](void *menuItem, bool shouldRender) {
         if (!shouldRender) return false;
-        drawMainBorder(false);
-
         MenuItemInterface *obj = static_cast<MenuItemInterface *>(menuItem);
+#if defined(AETHER_STEALTH_UI)
+        if (bruceConfig.mainMenuStyle == MAIN_MENU_CAROUSEL) {
+            drawMainBorder(false);
+            mainMenu.drawCarouselSelection(mainMenu.gridIndexOf(obj));
+#if defined(HAS_TOUCH)
+            TouchFooter();
+#endif
+            return true;
+        }
+#endif
+        drawMainBorder(false);
         float scale = float((float)tftWidth / (float)240);
         if (bruceConfigPins.rotation & 0b01) scale = float((float)tftHeight / (float)135);
         obj->draw(scale);
@@ -143,6 +158,77 @@ void MainMenu::begin(void) {
 
     _currentIndex = loopOptions(options, MENU_TYPE_MAIN, "Main Menu", _currentIndex);
 };
+
+/*********************************************************************
+**  Function: drawCarouselSelection
+**  Aether horizontal carousel. Adjacent module icons remain visible and
+**  slide smoothly into the centre when Prev/Next changes the selection.
+**********************************************************************/
+void MainMenu::drawCarouselSelection(int index) {
+    const int itemCount = static_cast<int>(options.size());
+    if (itemCount < 1) return;
+    if (index < 0 || index >= itemCount) index = 0;
+
+    static int previousIndex = -1;
+    int direction = 0;
+    if (previousIndex >= 0 && previousIndex != index) {
+        if (index == (previousIndex + 1) % itemCount) direction = 1;
+        else if (index == (previousIndex - 1 + itemCount) % itemCount) direction = -1;
+    }
+
+    auto drawFrame = [&](int anchorIndex, float shift, int slideDirection) {
+        const int contentTop = STATUS_BAR_HEIGHT;
+        const int centerX = tftWidth / 2;
+        const int centerY = contentTop + 52;
+        const int spacing = 102;
+
+        tft.fillRect(2, contentTop, tftWidth - 4, tftHeight - contentTop - 2, bruceConfig.bgColor);
+
+        for (int offset = -2; offset <= 2; offset++) {
+            float slot = static_cast<float>(offset) - slideDirection * shift;
+            if (slot < -1.18f || slot > 1.18f) continue;
+
+            int itemIndex = (anchorIndex + offset + itemCount) % itemCount;
+            MenuItemInterface *item = static_cast<MenuItemInterface *>(options[itemIndex].hoverPointer);
+            if (!item) continue;
+
+            float distance = slot < 0 ? -slot : slot;
+            if (distance > 1.0f) distance = 1.0f;
+            int iconBox = 82 - static_cast<int>(34.0f * distance);
+            int x = centerX + static_cast<int>(slot * spacing);
+            uint16_t iconColor = distance < 0.45f ? bruceConfig.priColor : bruceConfig.secColor;
+
+            item->drawIconInBox(x, centerY, iconBox, iconColor, bruceConfig.bgColor);
+
+            String label = options[itemIndex].label;
+            const int maxLabelChars = distance < 0.45f ? 15 : 9;
+            if (label.length() > maxLabelChars) label = label.substring(0, maxLabelChars);
+            tft.setTextSize(FP);
+            tft.setTextColor(iconColor, bruceConfig.bgColor);
+            tft.drawCentreString(label, x, contentTop + 101, 1);
+        }
+
+#if defined(AETHER_STEALTH_UI)
+        drawAetherFocusSweep();
+#endif
+        drawStatusBar();
+    };
+
+    if (direction != 0) {
+        // Seven eased frames at ~16 ms each: enough to read as a slide without
+        // holding the input loop for an excessive amount of time.
+        for (int frame = 1; frame <= 7; frame++) {
+            float progress = static_cast<float>(frame) / 7.0f;
+            float eased = progress * progress * (3.0f - 2.0f * progress);
+            drawFrame(previousIndex, eased, direction);
+            delay(16);
+        }
+    } else {
+        drawFrame(index, 0.0f, 0);
+    }
+
+    previousIndex = index;
+}
 
 /*********************************************************************
 **  Function: gridIndexOf
