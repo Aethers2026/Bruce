@@ -1306,52 +1306,75 @@ void drawAetherWifiMenu(int index, std::vector<Option> &options, const char *tit
     const int left = BORDER_OFFSET_FROM_SCREEN_EDGE + 3;
     const int width = tftWidth - 2 * left;
     const int headerY = STATUS_BAR_HEIGHT + 2;
-    const int cardY = headerY + 37;
-    const int cardH = 43;
-    const int cardX = left + 5;
-    const int cardW = width - 10;
+    const int headerH = 17;
+    const int rowH = 22;
+    const int rowGap = 2;
+    const int listY = headerY + headerH + 5;
+    const int footerY = tftHeight - 17;
+    const int availableH = footerY - listY - 3;
+    int visibleRows = availableH / (rowH + rowGap);
+    if (visibleRows < 1) visibleRows = 1;
+    if (visibleRows > 5) visibleRows = 5;
+    if (visibleRows > static_cast<int>(options.size())) visibleRows = options.size();
+
+    int first = index - visibleRows / 2;
+    if (first < 0) first = 0;
+    if (first + visibleRows > static_cast<int>(options.size()))
+        first = static_cast<int>(options.size()) - visibleRows;
 
     drawStatusBar();
-    tft.fillRect(left, STATUS_BAR_HEIGHT, width, tftHeight - STATUS_BAR_HEIGHT - BORDER_OFFSET_FROM_SCREEN_EDGE, bg);
+    tft.fillRect(left, STATUS_BAR_HEIGHT, width,
+                 tftHeight - STATUS_BAR_HEIGHT - BORDER_OFFSET_FROM_SCREEN_EDGE, bg);
 
-    tft.setTextSize(FM);
+    // Compact breadcrumb and position counter occupy separate sides of the header.
+    tft.setTextSize(1);
     tft.setTextColor(accent, bg);
-    tft.drawString(String("WI-FI  /  ") + title, left + 5, headerY, 1);
-    tft.drawFastHLine(left + 5, headerY + 17, width - 10, getColorVariation(accent, 35));
+    String section = String("WI-FI / ") + title;
+    const int counterW = 34;
+    const int sectionMaxChars = (width - counterW - 18) / 6;
+    if (section.length() > sectionMaxChars)
+        section = section.substring(0, sectionMaxChars > 3 ? sectionMaxChars - 3 : 0) + "...";
+    tft.drawString(section, left + 4, headerY, 1);
 
-    // The immediately adjacent actions remain visible to make the list position obvious.
-    if (index > 0) {
-        tft.setTextColor(muted, bg);
-        String previous = String(options[index - 1].label);
-        if (previous.length() > 34) previous = previous.substring(0, 31) + "...";
-        tft.drawCentreString(previous, tftWidth / 2, headerY + 20, 1);
-    }
+    tft.setTextColor(muted, bg);
+    String position = String(index + 1) + "/" + String(options.size());
+    tft.drawRightString(position, left + width - 4, headerY, 1);
+    tft.drawFastHLine(left + 4, headerY + headerH, width - 8, getColorVariation(accent, 35));
 
-    const uint16_t cardFill = blendColors(bg, accent, 34);
-    tft.fillRoundRect(cardX, cardY, cardW, cardH, 7, cardFill);
-    tft.drawRoundRect(cardX, cardY, cardW, cardH, 7, accent);
-    tft.fillRoundRect(cardX + 3, cardY + 5, 4, cardH - 10, 2, accent);
+    // Compact list: the selected action is highlighted as a small menu row,
+    // rather than a large focus card that consumes the screen.
+    const int cardX = left + 3;
+    const int cardW = width - 6;
+    const int textX = cardX + 9;
+    const int maxChars = (cardW - 18) / 6;
+    for (int row = 0; row < visibleRows; row++) {
+        const int optionIndex = first + row;
+        const int y = listY + row * (rowH + rowGap);
+        const bool selected = optionIndex == index;
+        const bool enabled = options[optionIndex].enabled;
+        const uint16_t fill = selected ? blendColors(bg, accent, 34) : bg;
 
-    String selected = String(options[index].label);
-    if (selected.length() > 27) selected = selected.substring(0, 24) + "...";
-    tft.setTextColor(options[index].enabled ? TFT_WHITE : TFT_DARKGREY, cardFill);
-    tft.setTextSize(FG);
-    tft.drawCentreString(selected, tftWidth / 2 + 2, cardY + 13, SMOOTH_FONT);
+        if (selected) {
+            tft.fillRoundRect(cardX, y, cardW, rowH, 4, fill);
+            tft.drawRoundRect(cardX, y, cardW, rowH, 4, accent);
+            tft.fillRoundRect(cardX + 3, y + 5, 3, rowH - 10, 1, accent);
+        }
 
-    tft.setTextSize(FM);
-    tft.setTextColor(getColorVariation(accent, 20), bg);
-    String position = String(index + 1) + " / " + String(options.size());
-    tft.drawRightString(position, left + width - 5, cardY + 15, 1);
+        String label = String(options[optionIndex].label);
+        if (label.length() > maxChars)
+            label = label.substring(0, maxChars > 3 ? maxChars - 3 : 0) + "...";
 
-    if (index + 1 < static_cast<int>(options.size())) {
-        tft.setTextColor(muted, bg);
-        String next = String(options[index + 1].label);
-        if (next.length() > 34) next = next.substring(0, 31) + "...";
-        tft.drawCentreString(next, tftWidth / 2, cardY + cardH + 10, 1);
+        tft.setTextSize(1);
+        tft.setTextColor(!enabled ? TFT_DARKGREY : (selected ? TFT_WHITE : muted), fill);
+        tft.drawString(label, textX, y + 7, 1);
+        if (selected) {
+            tft.setTextColor(accent, fill);
+            tft.drawRightString(">", cardX + cardW - 7, y + 7, 1);
+        }
     }
 
     tft.setTextColor(getColorVariation(accent, 15), bg);
-    tft.drawCentreString("UP / DOWN  SELECT", tftWidth / 2, tftHeight - 17, 1);
+    tft.drawCentreString("UP / DOWN   SELECT", tftWidth / 2, footerY, 1);
 
 #if defined(HAS_TOUCH)
     tft.setTextColor(getColorVariation(accent), bg);
