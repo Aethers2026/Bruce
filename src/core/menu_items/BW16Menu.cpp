@@ -53,6 +53,7 @@ void BW16Menu::optionsMenu() {
              false,
              bw16_tick,
              this},
+            {"Main Menu", []() { returnToMenu = true; }},
         };
 
         String status = "Status: ";
@@ -81,6 +82,9 @@ void BW16Menu::scanNetworks() {
     long start = millis();
     bool completed = false;
 
+    tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
+    tft.drawCentreString("BACK: MAIN MENU", tftWidth / 2, tftHeight - 18, 1);
+
     while (millis() - start < 6000) {
         bw16.loop();
 
@@ -100,12 +104,15 @@ void BW16Menu::scanNetworks() {
         }
 
         if (check(EscPress)) {
+            returnToMenu = true;
             completed = false;
             break;
         }
 
         delay(10);
     }
+
+    if (returnToMenu) return;
 
     if (completed) {
         long extraWait = millis();
@@ -114,7 +121,7 @@ void BW16Menu::scanNetworks() {
             delay(10);
         }
         showAPList();
-    } else {
+    } else if (!returnToMenu) {
         displayError("Scan Timeout");
         delay(1000);
     }
@@ -122,14 +129,11 @@ void BW16Menu::scanNetworks() {
 
 void BW16Menu::showAPList() {
     auto results = bw16.getResults();
-    if (results.empty()) {
-        displayError("No APs Found");
-        delay(1000);
-        return;
-    }
-
     while (1) {
         options.clear();
+        if (results.empty()) {
+            options.push_back({"No APs Found", []() {}, false, nullptr, nullptr, false, false});
+        }
         for (const auto &res : results) {
             String label = res.ssid;
             if (label.length() == 0) label = "<hidden>";
@@ -137,9 +141,10 @@ void BW16Menu::showAPList() {
 
             options.push_back({label, [this, res]() { showActionMenu(res.index); }, false, bw16_tick, this});
         }
+        options.push_back({"Main Menu", []() { returnToMenu = true; }});
 
         int ret = loopOptions(options, MENU_TYPE_REGULAR, "Select AP");
-        if (ret == -1) break;
+        if (returnToMenu || ret == -1) break;
     }
 }
 
@@ -188,13 +193,14 @@ void BW16Menu::showActionMenu(int index) {
              },
              false,
              bw16_tick,
-             this}};
+             this},
+            {"Main Menu", []() { returnToMenu = true; }}};
 
         String info =
             "Ch:" + String(target.channel) + " " + target.bssid + "\nSec:" + String(target.security) +
             " RSSI:" + String(target.rssi);
 
         int ret = loopOptions(options, MENU_TYPE_REGULAR, info.c_str());
-        if (ret == -1) break;
+        if (returnToMenu || ret == -1) break;
     }
 }
