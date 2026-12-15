@@ -179,27 +179,10 @@ void MainMenu::drawCarouselSelection(int index) {
     auto drawFrame = [&](int anchorIndex, float shift, int slideDirection) {
         const int contentTop = STATUS_BAR_HEIGHT;
         const int centerX = tftWidth / 2;
-        const int centerY = contentTop + 59;
-        const int spacing = 104;
-        const int cardTop = contentTop + 17;
-        const int cardBottom = contentTop + 112;
-        const uint16_t accent = bruceConfig.priColor;
-        const uint16_t muted = bruceConfig.secColor;
+        const int centerY = contentTop + 52;
+        const int spacing = 102;
 
         tft.fillRect(2, contentTop, tftWidth - 4, tftHeight - contentTop - 2, bruceConfig.bgColor);
-
-        // Compact product-style header: clear hierarchy without competing with the status bar.
-        tft.setTextSize(FP);
-        tft.setTextColor(muted, bruceConfig.bgColor);
-        tft.drawString("AETHER  /  CONTROL CENTER", 9, contentTop + 2, 1);
-        String counter = String(index + 1) + " / " + String(itemCount);
-        tft.drawRightString(counter, tftWidth - 9, contentTop + 2, 1);
-        tft.drawFastHLine(8, contentTop + 14, tftWidth - 16, muted);
-
-        // Focus panel gives the active module a deliberate, hardware-console appearance.
-        tft.drawRoundRect(centerX - 48, cardTop, 96, cardBottom - cardTop, 8, muted);
-        tft.drawRoundRect(centerX - 46, cardTop + 2, 92, cardBottom - cardTop - 4, 6, accent);
-        tft.fillRect(centerX - 26, cardBottom - 2, 52, 3, accent);
 
         for (int offset = -2; offset <= 2; offset++) {
             float slot = static_cast<float>(offset) - slideDirection * shift;
@@ -211,40 +194,18 @@ void MainMenu::drawCarouselSelection(int index) {
 
             float distance = slot < 0 ? -slot : slot;
             if (distance > 1.0f) distance = 1.0f;
-            int iconBox = 78 - static_cast<int>(34.0f * distance);
+            int iconBox = 82 - static_cast<int>(34.0f * distance);
             int x = centerX + static_cast<int>(slot * spacing);
-            uint16_t iconColor = distance < 0.45f ? accent : muted;
+            uint16_t iconColor = distance < 0.45f ? bruceConfig.priColor : bruceConfig.secColor;
 
             item->drawIconInBox(x, centerY, iconBox, iconColor, bruceConfig.bgColor);
 
             String label = options[itemIndex].label;
-            const int maxLabelChars = distance < 0.45f ? 16 : 8;
+            const int maxLabelChars = distance < 0.45f ? 15 : 9;
             if (label.length() > maxLabelChars) label = label.substring(0, maxLabelChars);
             tft.setTextSize(FP);
             tft.setTextColor(iconColor, bruceConfig.bgColor);
-            tft.drawCentreString(label, x, contentTop + 105, 1);
-
-            if (distance < 0.45f) {
-                // Small active-state marker under the selected module.
-                tft.fillRoundRect(x - 13, contentTop + 119, 26, 3, 1, accent);
-            }
-        }
-
-        // Navigation rail and position indicator make the carousel state immediately legible.
-        const int railY = tftHeight - 17;
-        tft.drawFastHLine(8, railY - 4, tftWidth - 16, muted);
-        tft.setTextSize(FP);
-        tft.setTextColor(muted, bruceConfig.bgColor);
-        tft.drawString("PREV", 10, railY, 1);
-        tft.drawRightString("NEXT", tftWidth - 10, railY, 1);
-
-        const int dotsWidth = min(itemCount, 11) * 7;
-        const int dotsStart = centerX - dotsWidth / 2;
-        for (int dot = 0; dot < min(itemCount, 11); dot++) {
-            int representedIndex = itemCount <= 11 ? dot : (index - 5 + dot + itemCount) % itemCount;
-            int dotX = dotsStart + dot * 7;
-            if (representedIndex == index) tft.fillRoundRect(dotX - 2, railY + 1, 7, 3, 1, accent);
-            else tft.drawPixel(dotX + 1, railY + 2, muted);
+            tft.drawCentreString(label, x, contentTop + 101, 1);
         }
 
 #if defined(AETHER_STEALTH_UI)
@@ -254,12 +215,13 @@ void MainMenu::drawCarouselSelection(int index) {
     };
 
     if (direction != 0) {
-        // Smooth eased slide, with the neighbouring modules moving continuously.
-        for (int frame = 1; frame <= 9; frame++) {
-            float progress = static_cast<float>(frame) / 9.0f;
+        // Seven eased frames at ~16 ms each: enough to read as a slide without
+        // holding the input loop for an excessive amount of time.
+        for (int frame = 1; frame <= 7; frame++) {
+            float progress = static_cast<float>(frame) / 7.0f;
             float eased = progress * progress * (3.0f - 2.0f * progress);
             drawFrame(previousIndex, eased, direction);
-            delay(14);
+            delay(16);
         }
     } else {
         drawFrame(index, 0.0f, 0);
