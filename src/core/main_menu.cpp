@@ -32,9 +32,6 @@ static void drawAetherFocusSweep() {
 MainMenu::MainMenu() {
     _menuItems = {
         &wifiMenu,
-#if defined(BW16_ENABLED)
-        &bw16Menu,
-#endif
         &bleMenu,
  #if !defined(AETHER_DISABLE_UNUSED_FEATURES)
         &rfMenu,
