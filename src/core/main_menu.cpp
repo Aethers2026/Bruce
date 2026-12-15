@@ -60,7 +60,7 @@ MainMenu::MainMenu() {
 #endif
         &clockMenu,
         &othersMenu,
- #if !defined(LITE_VERSION) && !defined(AETHER_DISABLE_UNUSED_FEATURES)
+ #if !defined(LITE_VERSION)
         &wireToolsMenu,
 #endif
         &configMenu,
