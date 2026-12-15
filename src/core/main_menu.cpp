@@ -9,8 +9,9 @@
 static void drawAetherFocusSweep() {
     const int left = tftWidth / 2 - 57;
     const int right = tftWidth / 2 + 57;
-    const int top = STATUS_BAR_HEIGHT + 5;
-    const int bottom = tftHeight - 32;
+    const int focusCenterY = STATUS_BAR_HEIGHT + (tftHeight - STATUS_BAR_HEIGHT) / 2;
+    const int top = focusCenterY - 56;
+    const int bottom = focusCenterY + 56;
     const uint16_t accent = bruceConfig.priColor;
     const uint16_t dim = bruceConfig.secColor;
     const int corner = 9;
@@ -176,7 +177,7 @@ void MainMenu::drawCarouselSelection(int index) {
     auto drawFrame = [&](int anchorIndex, float shift, int slideDirection) {
         const int contentTop = STATUS_BAR_HEIGHT;
         const int centerX = tftWidth / 2;
-        const int centerY = contentTop + 52;
+        const int centerY = contentTop + (tftHeight - contentTop) / 2;
         const int spacing = 102;
 
         tft.fillRect(2, contentTop, tftWidth - 4, tftHeight - contentTop - 2, bruceConfig.bgColor);
@@ -202,13 +203,13 @@ void MainMenu::drawCarouselSelection(int index) {
             if (label.length() > maxLabelChars) label = label.substring(0, maxLabelChars);
             tft.setTextSize(FP);
             tft.setTextColor(iconColor, bruceConfig.bgColor);
-            tft.drawCentreString(label, x, contentTop + 101, 1);
+            tft.drawCentreString(label, x, centerY + 49, 1);
         }
 
 #if defined(AETHER_STEALTH_UI)
         drawAetherFocusSweep();
 #endif
-        drawStatusBar();
+        drawStatusBar(false);
     };
 
     if (direction != 0) {
