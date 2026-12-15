@@ -83,7 +83,7 @@ void BW16Menu::scanNetworks() {
     bool completed = false;
 
     tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
-    tft.drawCentreString("BACK: MAIN MENU", tftWidth / 2, tftHeight - 18, 1);
+    tft.drawCentreString("SEL / BACK: MAIN MENU", tftWidth / 2, tftHeight - 18, 1);
 
     while (millis() - start < 6000) {
         bw16.loop();
@@ -103,7 +103,7 @@ void BW16Menu::scanNetworks() {
             break;
         }
 
-        if (check(EscPress)) {
+        if (check(EscPress) || check(SelPress)) {
             returnToMenu = true;
             completed = false;
             break;
