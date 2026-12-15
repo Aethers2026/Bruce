@@ -653,7 +653,7 @@ int loopOptions(
             }
             if (millis() - _clock_bat_timer > 30000) {
                 _clock_bat_timer = millis();
-                drawStatusBar(); // update clock and battery status each 30s
+                drawStatusBar(false); // refresh battery/status without showing the clock on Main Menu
             }
         }
 
@@ -1295,7 +1295,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
 #endif
 }
 
-void drawStatusBar() {
+void drawStatusBar(bool showClock) {
     uint8_t bat = getBattery();
     if (bat > 0) drawBatteryStatus(bat);
 
@@ -1321,7 +1321,7 @@ void drawStatusBar() {
     // Compact device identity plus clock/firmware; keep the centre clear for live status icons.
     setTftDisplay(BORDER_PAD_X, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
     tft.print("AETHER");
-    if (clock_set) {
+    if (clock_set && showClock) {
         const int clockX = BORDER_PAD_X + 6 * LW * FP + 5;
         tft.fillRect(clockX, BORDER_PAD_X, LW * FP * 9, LH * FP, bruceConfig.bgColor);
         setTftDisplay(clockX, BORDER_PAD_X, bruceConfig.priColor, FP, bruceConfig.bgColor);
