@@ -98,7 +98,7 @@ void MainMenu::begin(void) {
         if (!shouldRender) return false;
         MenuItemInterface *obj = static_cast<MenuItemInterface *>(menuItem);
 #if defined(AETHER_STEALTH_UI)
-        if (bruceConfig.mainMenuStyle == MAIN_MENU_CAROUSEL) {
+        { // AETHER_STEALTH_UI always uses the horizontal carousel on this board.
             drawMainBorder(false);
             mainMenu.drawCarouselSelection(mainMenu.gridIndexOf(obj));
 #if defined(HAS_TOUCH)
