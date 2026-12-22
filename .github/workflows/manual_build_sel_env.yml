@@ -1,6 +1,15 @@
 name: Manual Build (Select Environment)
 # All credits to Ninja-Jr @ninjajr
 on:
+  push:
+    branches:
+      - fix/aether-board-mini-4mb-st7789
+    paths:
+      - 'boards/Aether-Board_Mini/**'
+      - '.github/workflows/manual_build_sel_env.yml'
+      - 'src/core/sd_functions.cpp'
+      - 'src/core/bus_HAL.cpp'
+      - 'platformio.ini'
   workflow_dispatch:
     inputs:
       target_branch:
@@ -110,16 +119,16 @@ on:
 
 jobs:
   compile_selected:
-    name: Build ${{ github.event.inputs.environment }}
+    name: Build ${{ github.event.inputs.environment || 'aether-board-mini' }}
     runs-on: ubuntu-latest
     env:
-      SELECTED_ENV: ${{ github.event.inputs.environment }}
+      SELECTED_ENV: ${{ github.event.inputs.environment || 'aether-board-mini' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.target_branch }}
+          ref: ${{ github.event.inputs.target_branch || github.ref_name }}
           submodules: recursive
 
       - name: Setup Python
