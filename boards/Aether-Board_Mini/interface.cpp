@@ -49,6 +49,9 @@ void _setup_gpio() {
     bruceConfigPins.sys_i2c = {(gpio_num_t)-1, (gpio_num_t)-1};
     bruceConfigPins.i2c_bus = {(gpio_num_t)-1, (gpio_num_t)-1};
 
+    // microSD shares the TFT SPI bus; GPIO14 is the SD MISO line and GPIO5 is SD CS.
+    bruceConfigPins.SDCARD_bus = {(gpio_num_t)13, (gpio_num_t)14, (gpio_num_t)12, (gpio_num_t)5};
+
     // USB CDC carries Bruce Serial; UART0 remains available for an optional GPS.
     bruceConfigPins.uart_bus = {(gpio_num_t)PIN_UART_RX, (gpio_num_t)PIN_UART_TX};
     bruceConfigPins.gps_bus = {(gpio_num_t)PIN_UART_RX, (gpio_num_t)PIN_UART_TX};
