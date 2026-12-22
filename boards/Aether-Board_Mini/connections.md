@@ -11,8 +11,10 @@
 
 | Function | GPIO |
 |---|---:|
-| TFT MOSI | 12 |
-| TFT SCLK | 13 |
+| TFT / microSD MOSI | 12 |
+| TFT / microSD SCLK | 13 |
+| microSD MISO (back-side pad) | 14 |
+| microSD CS | 5 |
 | TFT CS | 3 |
 | TFT DC | 4 |
 | TFT RST | 11 |
