@@ -3,7 +3,7 @@
  * MCU: ESP32-S3 Super Mini, 4MB flash + 2MB QSPI PSRAM
  * Display: ST7789 172x320 SPI (portrait panel, ROTATION=1 landscape)
  * Buttons: Prev=GPIO10, Next=GPIO8, Select=GPIO9 (active LOW)
- * IR: TX=GPIO7, RX=GPIO6
+ * IR: TX=GPIO7, RX disabled (GPIO6 reassigned to microSD MISO)
  */
 #include <Arduino.h>
 #include <interface.h>
@@ -17,7 +17,6 @@
 #define PIN_NEXT    8
 #define PIN_SELECT  9
 #define PIN_IR_TX   7
-#define PIN_IR_RX   6
 #define PIN_UART_RX 44
 #define PIN_UART_TX 43
 
@@ -36,7 +35,7 @@ void _setup_gpio() {
     bruceConfigPins.rotation = 1;
 
     bruceConfigPins.irTx = PIN_IR_TX;
-    bruceConfigPins.irRx = PIN_IR_RX;
+    bruceConfigPins.irRx = -1;
     bruceConfigPins.rfTx = -1;
     bruceConfigPins.rfRx = -1;
 
@@ -49,10 +48,10 @@ void _setup_gpio() {
     bruceConfigPins.sys_i2c = {(gpio_num_t)-1, (gpio_num_t)-1};
     bruceConfigPins.i2c_bus = {(gpio_num_t)-1, (gpio_num_t)-1};
 
-    // microSD shares the TFT SPI bus; GPIO14 is the SD MISO line and GPIO5 is SD CS.
-    bruceConfigPins.SDCARD_bus = {(gpio_num_t)13, (gpio_num_t)14, (gpio_num_t)12, (gpio_num_t)5};
+    // microSD shares the TFT SPI bus: SCK=13, MISO=6, MOSI=12, CS=5.
+    bruceConfigPins.SDCARD_bus = {(gpio_num_t)13, (gpio_num_t)6, (gpio_num_t)12, (gpio_num_t)5};
 
-    // USB CDC carries Bruce Serial; UART0 remains available for an optional GPS.
+    // USB CDC carries Bruce Serial; UART0 pins remain available for BW16.
     bruceConfigPins.uart_bus = {(gpio_num_t)PIN_UART_RX, (gpio_num_t)PIN_UART_TX};
     bruceConfigPins.gps_bus = {(gpio_num_t)PIN_UART_RX, (gpio_num_t)PIN_UART_TX};
 
