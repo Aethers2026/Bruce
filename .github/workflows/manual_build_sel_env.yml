@@ -223,7 +223,9 @@ jobs:
           elif [[ -s ".pio/build/${SELECTED_ENV}/firmware.bin" ]]; then
             source=".pio/build/${SELECTED_ENV}/firmware.bin"
           else
-            source="$(find . -type f \\( -name "Bruce-${SELECTED_ENV}.bin" -o -path "*/.pio/build/${SELECTED_ENV}/firmware.bin" \\) -not -path "./.git/*" -print -quit)"
+            echo "ERROR: Expected merged BIN '$candidate' or application BIN '.pio/build/${SELECTED_ENV}/firmware.bin' was not found."
+            find . -type f -name '*.bin' -not -path './.git/*' -print
+            exit 1
           fi
 
           if [[ -z "$source" || ! -s "$source" ]]; then
